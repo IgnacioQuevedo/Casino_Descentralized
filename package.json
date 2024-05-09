@@ -1,0 +1,14 @@
+{
+    "name": "Obligatorio_TT2_2024-1",
+    "dependencies": {
+        "@nomiclabs/hardhat-ethers": "^2.2.3"
+    },
+    "devDependencies": {
+        "dotenv": "^16.4.5",
+        "chai": "^5.1.0",
+        "ethereum-waffle": "^4.0.10",
+        "hardhat": "^2.22.3",
+        "hardhat-contract-sizer": "^2.10.0",
+        "solidity-coverage": "^0.8.12"
+    }
+}
