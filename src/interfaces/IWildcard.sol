@@ -49,6 +49,15 @@ interface IWildcard {
     /// @notice Devuelve la dirección del contrato de apuestas
     /// @dev Esta dirección debe establecerse en el constructor del contrato
     function bettingContract() external view returns (address);
+    /// @notice Devuelve el precio de un Wildcard
+    function mintPrice(WildcardType _WildcardType) external view returns (uint256);
+    /// @notice Establece el precio de un Wildcard
+    /// @dev Revertir si el remitente no es `BettingContract`. Mensaje: "Only_Betting_Contract"
+    /// @dev Revertir si _WildcardType es invalido con "Invalid_WildcardType"
+    /// @dev Revertir si _mintprice es cero con "Invalid_mintprice"
+    /// @param _WildcardType Tipo de Wildcard
+    /// @param _mintprice Precio de acuñación
+    function setMintPrice(WildcardType _WildcardType, uint256 _mintprice) external;
     /// @notice Transfiere la propiedad de un NFT desde la dirección del remitente a la dirección '_to'
     /// @dev Revertir si `_tokenId` no es un identificador de NFT válido con "Invalid_tokenId".
     /// @dev Revertir si `_to` es la dirección cero con "Invalid_address".
@@ -89,7 +98,6 @@ interface IWildcard {
     /// @param _approved True si el operador está aprobado, false en caso contrario
     function setApprovalForAll(address _operator, bool _approved) external;
     /// @notice Acuña un nuevo NFT Wildcard
-    /// @notice Acuña un nuevo certificado de apuesta
     /// @dev Revertir si `_to` es la dirección cero. Mensaje: "Invalid_to"
     /// @dev Revertir si `_amount` es cero. Mensaje: "Invalid_amount"
     /// @dev Revertir si el remitente no es `BettingContract`. Mensaje: "Only_Betting_Contract"

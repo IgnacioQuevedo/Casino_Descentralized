@@ -111,6 +111,12 @@ interface IBettingContract is IBet {
     /// @dev Calcule el monto de la comision y actualice las variables de estado correspondientes. Utilice la siguiente
     /// formula: _bounty * commissionFee / ONE_HUNDRED_PERCENT
     function setEpochResult(uint256 _epoch, EpochResult _result) external;
+    /// @notice Permite a los dueños del protocolo establecer el precio de un Wildcard en el contrato Wildcard
+    /// @dev Revertir si _WildcardType es invalido con "Invalid_WildcardType"
+    /// @dev Revertir si _mintprice es cero con "Invalid_mintprice"
+    /// @param _WildcardType Tipo de Wildcard
+    /// @param _mintprice Precio de acuñación
+    function setMintPrice(WildcardType _WildcardType, uint256 _mintprice) external;
     /// @notice Permite a los dueños del protocolo establecer el porcentaje de comision a cobrar
     /// sobre el bounty total de cada periodo de apuesta (epoch)
     /// @dev Revertir si `_commissionFee` es cero o mayor a `MAX_COMISSION_FEE` con "Invalid_commissionFee"
