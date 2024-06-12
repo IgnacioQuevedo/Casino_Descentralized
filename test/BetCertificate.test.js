@@ -37,7 +37,7 @@ describe("BetCertificate", function () {
     });
 
     it("Should return the correct tokenURI", async function () {
-      expect(await betCertificate.tokenURI()).to.equal("https://example.com/"); 
+      expect(await betCertificate.tokenURI()).to.equal("https://example.com/");
     });
 
     it("Should return the correct bettingContract address", async function () {
@@ -46,6 +46,44 @@ describe("BetCertificate", function () {
 
     it("Should return the correct totalSupply", async function () {
       expect(await betCertificate.totalSupply()).to.equal(0);
+    });
+
+    it("Should return the correct balance for an address", async function () {
+      expect(await betCertificate.balanceOf(addr1.address)).to.equal(0);
+      await betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 1);
+      expect(await betCertificate.balanceOf(addr1.address)).to.equal(1);
+      await betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 1);
+      expect(await betCertificate.balanceOf(addr1.address)).to.equal(2);
+    });
+
+    it("Should return the correct owner for a token ID", async function () {
+      await betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 1);
+      expect(await betCertificate.ownerOf(1)).to.equal(addr1.address);
+    });
+
+    it("Should return the correct allowance for a token ID", async function () {
+      await betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 1);
+      await betCertificate.connect(addr1).approve(addr2.address, 1);
+      expect(await betCertificate.allowance(1)).to.equal(addr2.address);
+    });
+
+    it("Should return the correct operator approval", async function () {
+      await betCertificate.connect(addr1).setApprovalForAll(addr2.address, true);
+      expect(await betCertificate.operator(addr1.address, addr2.address)).to.equal(true);
+    });
+
+    it("Should return the correct bet metadata", async function () {
+      await betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 1);
+      const metadata = await betCertificate.getBetMetadata(1);
+      expect(metadata.amount).to.equal(100);
+      expect(metadata.epoch).to.equal(1628502000);
+      expect(metadata.result).to.equal(1);
+    });
+
+    it("Should return the correct current token ID", async function () {
+      expect(await betCertificate.currentTokenID()).to.equal(0);
+      await betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 1);
+      expect(await betCertificate.currentTokenID()).to.equal(1);
     });
   });
 
