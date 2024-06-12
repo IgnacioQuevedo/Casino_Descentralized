@@ -21,13 +21,11 @@ contract Galeon is IGaleon {
         require(bytes(_name).length > 0, "Token name must not be empty");
         require(bytes(_symbol).length > 2, "Token Symbol must be greater than 2 characters");
         require(_ownersContract != address(0), "Address of owner contract must be correct");
+
+        name = _name;
     }
 
-
-     /// @notice Devuelve el nombre del token
-    function name() external view returns (string memory _name){
-        return "";
-    }
+    string public name;
 
     /// @notice Devuelve el símbolo del token
     function symbol() external view returns (string memory _symbol){

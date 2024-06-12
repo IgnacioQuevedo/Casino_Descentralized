@@ -28,6 +28,31 @@ describe("Galeon Tests ", function() {
             await expect(ethers.deployContract("Galeon",[_name,"G",_ownersContract.address],{})).to.be.revertedWith("Token Symbol must be greater than 2 characters");
             await expect( ethers.deployContract("Galeon",[_name,_symbol,"0x0000000000000000000000000000000000000000"],{})).to.be.revertedWith("Address of owner contract must be correct");
         });
+
+    });
+
+    describe("Name validations", function(){
+
+
+        it("Name should be get", async function(){
+
+            const nameReturnExpected = "Galeon";
+
+            const _symbol = "GAL";
+            const [_ownersContract] = await ethers.getSigners();
+
+            const galeonContract = await ethers.deployContract("Galeon",[nameReturnExpected,_symbol,_ownersContract.address],{});
+
+            expect(await galeonContract.name()).to.equal(nameReturnExpected);
+
+
+
+
+        });
+
+
+
+
     });
 
 
