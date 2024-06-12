@@ -27,10 +27,14 @@ contract Galeon is IGaleon {
         decimals = 18;
     }
 
+    // State Variables
+
     string public name;
     string public symbol;
     uint256 public decimals;
     uint256 public totalSupply;
+    
+
 
     /// @notice Devuelve la cantidad de tokens que posee cada cuenta
     function balanceOf(address _owner) external view returns (uint256){
