@@ -1,9 +1,10 @@
 //SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
+import "src/interfaces/IGaleon.sol";
 
 
-contract Galeon  {
+contract Galeon is IGaleon {
 
     // Max withdraw fee 2%
     uint256 constant public MAX_WITHDRAW_FEE = 200;
@@ -15,6 +16,14 @@ contract Galeon  {
     /// @param _name Es el nombre del token
     /// @param _symbol Es el simbolo
     /// @param _ownersContract Es el address del contrato OwnersContract
+
+
+
+    
+
+
+
+
     constructor(string memory _name, string memory _symbol, address _ownersContract) {
 
     }
