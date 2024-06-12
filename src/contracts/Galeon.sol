@@ -23,14 +23,11 @@ contract Galeon is IGaleon {
         require(_ownersContract != address(0), "Address of owner contract must be correct");
 
         name = _name;
+        symbol = _symbol;
     }
 
     string public name;
-
-    /// @notice Devuelve el símbolo del token
-    function symbol() external view returns (string memory _symbol){
-        "";
-    }
+    string public symbol;
 
     /// @notice Devuelve los decimales del token
     function decimals() external view returns (uint256 _decimals){

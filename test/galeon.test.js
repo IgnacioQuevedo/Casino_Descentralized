@@ -7,10 +7,11 @@ describe("Galeon Tests ", function () {
     const _name = "Galeon";
     const _symbol = "GAL";
     var _ownersContract;
+    var galeonContract;
 
     beforeEach(async function () {
         [_ownersContract] = await ethers.getSigners();
-        await ethers.deployContract("Galeon", [_name, _symbol, _ownersContract.address]);
+        galeonContract = await ethers.deployContract("Galeon", [_name, _symbol, _ownersContract.address]);
     })
 
 
@@ -27,15 +28,23 @@ describe("Galeon Tests ", function () {
 
     });
 
-    describe("Name validations", function () {
+    describe("Name Validations", function () {
 
         it("Name should be get", async function () {
 
-            const nameReturnExpected = "Galeon";
-            
-            const galeonContract = await ethers.deployContract("Galeon", [nameReturnExpected, _symbol, _ownersContract.address], {});
+            const expectedNameReturn = "Galeon";
 
-            expect(await galeonContract.name()).to.equal(nameReturnExpected);
+            expect(await galeonContract.name()).to.be.equal(expectedNameReturn);
+        });
+    });
+
+    describe("Symbol Validations", function ()
+    {
+        it("Symbol should be get", async function () {
+
+            const expectedSymbolReturn = _symbol;
+
+            expect(await galeonContract.symbol()).to.be.equal(expectedSymbolReturn)
         });
     });
 
