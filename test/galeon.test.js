@@ -54,6 +54,17 @@ describe("Galeon Tests ", function () {
         it("Decimal value should be get",async function(){
             expect(await galeonContract.decimals()) != undefined
         });
+
+
+        it("Decimal value is 18", async function(){
+
+            const decimalNumber = 18;
+
+            expect(await galeonContract.decimals()).to.be.equal(decimalNumber);
+
+
+
+        });
     });
 
 

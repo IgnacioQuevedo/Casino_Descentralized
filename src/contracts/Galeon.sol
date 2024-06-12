@@ -24,6 +24,7 @@ contract Galeon is IGaleon {
 
         name = _name;
         symbol = _symbol;
+        decimals = 18;
     }
 
     string public name;
