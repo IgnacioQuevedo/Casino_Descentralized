@@ -1,7 +1,9 @@
 //SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-contract Galeon {
+
+
+contract Galeon  {
 
     // Max withdraw fee 2%
     uint256 constant public MAX_WITHDRAW_FEE = 200;
