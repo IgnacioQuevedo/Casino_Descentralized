@@ -30,7 +30,7 @@ describe("Galeon Tests ", function () {
 
     describe("Name Validations", function () {
 
-        it("Name should be get", async function () {
+        it("Name value should be get", async function () {
 
             const expectedNameReturn = "Galeon";
 
@@ -40,11 +40,19 @@ describe("Galeon Tests ", function () {
 
     describe("Symbol Validations", function ()
     {
-        it("Symbol should be get", async function () {
+        it("Symbol value should be get", async function () {
 
             const expectedSymbolReturn = _symbol;
 
             expect(await galeonContract.symbol()).to.be.equal(expectedSymbolReturn)
+        });
+    });
+
+
+    describe("Decimals Validations",function(){
+
+        it("Decimal value should be get",async function(){
+            expect(await galeonContract.decimals()) != undefined
         });
     });
 

@@ -28,11 +28,7 @@ contract Galeon is IGaleon {
 
     string public name;
     string public symbol;
-
-    /// @notice Devuelve los decimales del token
-    function decimals() external view returns (uint256 _decimals){
-        return 0;
-    }
+    uint256 public decimals;
 
     /// @notice Devuelve el suministro total del token
     function totalSupply() external view returns (uint256){
