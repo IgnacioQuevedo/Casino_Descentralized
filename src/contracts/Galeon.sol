@@ -18,6 +18,9 @@ contract Galeon is IGaleon {
     /// @param _ownersContract Es el address del contrato OwnersContract
     constructor(string memory _name, string memory _symbol, address _ownersContract)  { 
 
+        require(bytes(_name).length > 0, "Token name must not be empty");
+        require(bytes(_symbol).length > 2, "Token Symbol must be greater than 2 characters");
+        require(_ownersContract != address(0), "Address of owner contract must be correct");
     }
 
 

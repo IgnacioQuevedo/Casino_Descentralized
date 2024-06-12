@@ -4,7 +4,7 @@ const { expect } = require("chai");
 
 describe("Galeon Tests ", function() {
 
-    
+
     describe("Galeon Deployment", function() {
 
 
@@ -18,8 +18,16 @@ describe("Galeon Tests ", function() {
         
         });
 
+        it("Given incorrect values, Galeon should not deploy", async function() {
 
+            const _name = "Galeon";
+            const _symbol = "GAL";
+            const [_ownersContract] = await ethers.getSigners();
 
+            await expect(ethers.deployContract("Galeon",["",_symbol,_ownersContract.address],{})).to.be.revertedWith("Token name must not be empty");
+            await expect(ethers.deployContract("Galeon",[_name,"G",_ownersContract.address],{})).to.be.revertedWith("Token Symbol must be greater than 2 characters");
+            await expect( ethers.deployContract("Galeon",[_name,_symbol,"0x0000000000000000000000000000000000000000"],{})).to.be.revertedWith("Address of owner contract must be correct");
+        });
     });
 
 
