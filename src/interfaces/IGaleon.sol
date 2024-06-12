@@ -16,16 +16,16 @@ interface IGaleon {
     /// @param _value La cantidad de tokens aprobados
 
     /// @notice Devuelve el nombre del token
-    function name() external view returns (string memory _name); //DONE
+    function name() external view returns (string memory _name);
 
     /// @notice Devuelve el símbolo del token
-    function symbol() external view returns (string memory _symbol); //DONE
+    function symbol() external view returns (string memory _symbol);
 
     /// @notice Devuelve los decimales del token
-    function decimals() external view returns (uint256 _decimals); //DONE
+    function decimals() external view returns (uint256 _decimals);
 
     /// @notice Devuelve el suministro total del token
-    function totalSupply() external view returns (uint256); //DONE
+    function totalSupply() external view returns (uint256);
 
     /// @notice Devuelve la cantidad de tokens que posee cada cuenta
     function balanceOf(address _owner) external view returns (uint256);

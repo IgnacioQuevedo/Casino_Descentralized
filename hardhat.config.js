@@ -2,6 +2,7 @@ require('@nomiclabs/hardhat-ethers');
 require('hardhat-contract-sizer');
 require('solidity-coverage');
 require('dotenv').config();
+require("@nomicfoundation/hardhat-chai-matchers");
 
 /**
  * @type import('hardhat/config').HardhatUserConfig

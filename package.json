@@ -1,14 +1,21 @@
 {
     "name": "Obligatorio_TT2_2024-1",
     "dependencies": {
-        "@nomiclabs/hardhat-ethers": "^2.2.3"
+        "@nomiclabs/hardhat-ethers": "^2.2.3",
+        "@openzeppelin/contracts": "^4.9.3",
+        "dotenv": "^16.4.5"
     },
     "devDependencies": {
-        "dotenv": "^16.4.5",
-        "chai": "^5.1.0",
-        "ethereum-waffle": "^4.0.10",
-        "hardhat": "^2.22.3",
+        "@nomicfoundation/hardhat-chai-matchers": "^1.0.5",
+        "chai": "^4.2.0",
+        "ethereum-waffle": "^2.2.0",
+        "ethers": "^5.7.2",
+        "hardhat": "^2.22.5",
         "hardhat-contract-sizer": "^2.10.0",
         "solidity-coverage": "^0.8.12"
+    },
+    "scripts": {
+        "compile": "npx hardhat compile",
+        "test": "npx hardhat test"
     }
 }
