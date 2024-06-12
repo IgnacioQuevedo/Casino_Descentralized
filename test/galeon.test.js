@@ -61,10 +61,16 @@ describe("Galeon Tests ", function () {
             const decimalNumber = 18;
 
             expect(await galeonContract.decimals()).to.be.equal(decimalNumber);
-
-
-
         });
+    });
+
+
+    describe("Total Supply Validations",function(){
+
+        it("Total supply must be get", async function () {
+            expect(await galeonContract.totalSupply()).to.be.equals(0);
+        });
+
     });
 
 

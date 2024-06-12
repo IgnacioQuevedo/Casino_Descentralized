@@ -16,7 +16,7 @@ contract Galeon is IGaleon {
     /// @param _name Es el nombre del token
     /// @param _symbol Es el simbolo
     /// @param _ownersContract Es el address del contrato OwnersContract
-    constructor(string memory _name, string memory _symbol, address _ownersContract)  { 
+    constructor(string memory _name, string memory _symbol, address _ownersContract  )  { 
 
         require(bytes(_name).length > 0, "Token name must not be empty");
         require(bytes(_symbol).length > 2, "Token Symbol must be greater than 2 characters");
@@ -30,11 +30,7 @@ contract Galeon is IGaleon {
     string public name;
     string public symbol;
     uint256 public decimals;
-
-    /// @notice Devuelve el suministro total del token
-    function totalSupply() external view returns (uint256){
-        return 0;
-    }
+    uint256 public totalSupply;
 
     /// @notice Devuelve la cantidad de tokens que posee cada cuenta
     function balanceOf(address _owner) external view returns (uint256){
