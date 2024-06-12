@@ -33,11 +33,7 @@ contract BetCertificate is IBetCertificate {
         return owner;
     }
 
-    function mint(
-        address _to,
-        uint256 _amount,
-        uint256 _epoch,
-        EpochResult _result
+    function mint(address _to, uint256 _amount, uint256 _epoch, EpochResult _result
     ) external override returns (uint256) {
         require(msg.sender == bettingContract, "Only betting contract can mint");
         require(_to != address(0), "Invalid address");
