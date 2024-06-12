@@ -34,14 +34,9 @@ contract Galeon is IGaleon {
     uint256 public decimals;
     uint256 public totalSupply;
     
+    mapping(address _owner => uint256) public balanceOf;
 
-
-    /// @notice Devuelve la cantidad de tokens que posee cada cuenta
-    function balanceOf(address _owner) external view returns (uint256){
-        return 0;
-    }
-
-
+  
     /// @notice Devuelve la cantidad de tokens que un propietario permitió a un autorizado gastar
     function allowance(address _owner, address _spender) external view returns (uint256 _amount){
 

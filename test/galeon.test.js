@@ -73,6 +73,20 @@ describe("Galeon Tests ", function () {
 
     });
 
+    describe("BalanceOf Validations",function(){
+
+
+        it("BalanceOf an account should be get", async function(){
+
+
+            const [owner] = await ethers.getSigners();
+
+            var balanceOfResult = await galeonContract.balanceOf(owner.address);
+
+            expect(balanceOfResult).to.be.equals(0);
+        });
+    })
+
 
 
 
