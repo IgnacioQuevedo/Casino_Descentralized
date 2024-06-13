@@ -81,4 +81,30 @@ describe('Wildcard', function () {
       expect(await wildcard.ownerOf(1)).to.equal(addr2.address);
     });
   });
+
+  describe('Approvals', function () {
+    beforeEach(async function () {
+      await wildcard.connect(bettingContract).mint(addr1.address, 100, 1);
+    });
+
+    it('Should approve an address to transfer a token', async function () {
+      await wildcard.connect(addr1).approve(addr2.address, 1);
+      expect(await wildcard.allowance(1)).to.equal(addr2.address);
+    });
+
+    it('Should set operator approvals', async function () {
+      await wildcard.connect(addr1).setApprovalForAll(addr2.address, true);
+      expect(await wildcard.operator(addr1.address, addr2.address)).to.equal(
+        true
+      );
+    });
+
+    it('Should revoke operator approvals', async function () {
+      await wildcard.connect(addr1).setApprovalForAll(addr2.address, true);
+      await wildcard.connect(addr1).setApprovalForAll(addr2.address, false);
+      expect(await wildcard.operator(addr1.address, addr2.address)).to.equal(
+        false
+      );
+    });
+  });
 });
