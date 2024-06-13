@@ -38,8 +38,7 @@ describe("Galeon Tests ", function () {
         });
     });
 
-    describe("Symbol Validations", function ()
-    {
+    describe("Symbol Validations", function () {
         it("Symbol value should be get", async function () {
 
             const expectedSymbolReturn = _symbol;
@@ -49,14 +48,14 @@ describe("Galeon Tests ", function () {
     });
 
 
-    describe("Decimals Validations",function(){
+    describe("Decimals Validations", function () {
 
-        it("Decimal value should be get",async function(){
+        it("Decimal value should be get", async function () {
             expect(await galeonContract.decimals()) != undefined
         });
 
 
-        it("Decimal value is 18", async function(){
+        it("Decimal value is 18", async function () {
 
             const decimalNumber = 18;
 
@@ -65,7 +64,7 @@ describe("Galeon Tests ", function () {
     });
 
 
-    describe("Total Supply Validations",function(){
+    describe("Total Supply Validations", function () {
 
         it("Total supply must be get", async function () {
             expect(await galeonContract.totalSupply()).to.be.equals(0);
@@ -73,10 +72,10 @@ describe("Galeon Tests ", function () {
 
     });
 
-    describe("BalanceOf Validations",function(){
+    describe("BalanceOf Validations", function () {
 
 
-        it("BalanceOf an account should be get", async function(){
+        it("BalanceOf an account should be get", async function () {
 
 
             const [owner] = await ethers.getSigners();
@@ -86,6 +85,23 @@ describe("Galeon Tests ", function () {
             expect(balanceOfResult).to.be.equals(0);
         });
     })
+
+    describe("Allowance Validations", function () {
+
+
+        it("Allowance of an account should be set", async function () {
+
+            const [owner, spender] = await ethers.getSigners();
+            const amountAllowedToSpent = 1000;
+            await galeonContract.setAllowance(owner.address, spender.address, 1000);
+
+            const allowanceObtained = await galeonContract.allowance(owner.address, spender.address);
+
+            expect(allowanceObtained).to.be.equals(amountAllowedToSpent);
+        });
+
+
+    });
 
 
 

@@ -35,11 +35,12 @@ contract Galeon is IGaleon {
     uint256 public totalSupply;
     
     mapping(address _owner => uint256) public balanceOf;
+    mapping(address _owner => mapping(address _spender => uint256 amount)) public allowance;
 
-  
-    /// @notice Devuelve la cantidad de tokens que un propietario permitió a un autorizado gastar
-    function allowance(address _owner, address _spender) external view returns (uint256 _amount){
-
+     
+     // Función para configurar la asignación para el test
+    function setAllowance(address _owner, address _spender, uint256 _amount) external {
+        allowance[_owner][_spender] = _amount;
     }
 
     /// @dev Devuelve el precio actual de acuñación
@@ -150,6 +151,8 @@ contract Galeon is IGaleon {
     function withdrawFeeAmount() external returns(uint256 _feeAmount){
 
     }
+
+
 
 
 }
