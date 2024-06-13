@@ -95,7 +95,84 @@ describe("Galeon Tests", function () {
         });
     });
 
-    
+
+    describe("Redeem Validations", function () {
+        beforeEach(async function () {
+            await galeonContract.setMintPrice(1);
+            await galeonContract.connect(owner).mint(100, { value: 100 });
+            await galeonContract.setWithrawFee(100); 
+        });
+
+        it("Should redeem tokens for ether", async function () {
+            const initialBalance = await ethers.provider.getBalance(owner.address);
+
+            await galeonContract.redeem(50);
+
+            const finalBalance = await ethers.provider.getBalance(owner.address);
+            expect(finalBalance).to.be.above(initialBalance);
+        });
+
+        it("Should fail if amount to redeem is zero and balance is zero", async function () {
+            await expect(
+                galeonContract.connect(addr1).redeem(0)
+            ).to.be.revertedWith("Zero_balance");
+        });
+
+        it("Should fail if balance is insufficient", async function () {
+            await expect(
+                galeonContract.connect(addr1).redeem(1)
+            ).to.be.revertedWith("Insufficient_balance");
+        });
+    });
+
+    describe("withdrawFeeAmount", function () {
+        beforeEach(async function () {
+            await galeonContract.setMintPrice(1);
+            await galeonContract.connect(owner).mint(100, { value: 100 });
+            await galeonContract.setWithrawFee(100); 
+            await galeonContract.redeem(50);
+        });
+
+        it("Should allow owner to withdraw fees", async function () {
+            await galeonContract.withdrawFeeAmount();
+            const feeAmount = await galeonContract.withrawFeesAmount();
+            expect(feeAmount).to.equal(0);
+        });
+
+        it("Should fail if non-owner tries to withdraw fees", async function () {
+            await expect(galeonContract.connect(nonOwner).withdrawFeeAmount()).to.be.revertedWith("Not_authorized");
+        });
+
+        it("Should fail if there are no fees to withdraw", async function () {
+            await galeonContract.withdrawFeeAmount(); // withdraw all fees first
+            await expect(galeonContract.withdrawFeeAmount()).to.be.revertedWith("No_fees_to_withdraw");
+        });
+    });
+
+    describe("WithrawFee Validations", function () {
+        it("WithrawFee should be get", async function () {
+            expect(await galeonContract.withrawFee()).to.be.equals(0);
+        });
+
+        it("WithrawFee amount should be get", async function () {
+            expect(await galeonContract.withrawFeesAmount()).to.be.equals(0);
+        });
+
+        it("WithrawFee should be set", async function () {
+            await galeonContract.setWithrawFee(100);
+            expect(await galeonContract.withrawFee()).to.be.equals(100);
+        });
+
+        it("if WithrawFee is set to more than MAX_WITHDRAW_FEE, it should be reverted", async function () {
+            await expect(galeonContract.setWithrawFee(201)).to.be.revertedWith("Invalid_withdraw_fee");
+        });
+
+        it("Trying to set WithrawFee by non owner should be reverted", async function () {
+            await expect(galeonContract.connect(nonOwner).setWithrawFee(100)).to.be.revertedWith("Not_authorized");
+        });
+    });
+
+       
     describe("Transfer Validations", function () {
         beforeEach(async function () {
             await galeonContract.setMintPrice(1);
@@ -131,85 +208,6 @@ describe("Galeon Tests", function () {
             await expect(
                 galeonContract.transfer(owner.address, 50)
             ).to.be.revertedWith("Invalid_recipient");
-        });
-    });
-
-    describe("redeem", function () {
-        beforeEach(async function () {
-            await galeonContract.setMintPrice(1);
-            await galeonContract.connect(owner).mint(100, { value: 100 });
-            await galeonContract.setWithrawFee(100); 
-        });
-
-        it("Should redeem tokens for ether", async function () {
-            const initialBalance = await ethers.provider.getBalance(owner.address);
-
-            await galeonContract.redeem(50);
-
-            const finalBalance = await ethers.provider.getBalance(owner.address);
-            expect(finalBalance).to.be.above(initialBalance);
-        });
-
-        it("Should fail if amount to redeem is zero and balance is zero", async function () {
-            await expect(
-                galeonContract.connect(addr1).redeem(0)
-            ).to.be.revertedWith("Zero_balance");
-        });
-
-        it("Should fail if balance is insufficient", async function () {
-            await expect(
-                galeonContract.connect(addr1).redeem(1)
-            ).to.be.revertedWith("Insufficient_balance");
-        });
-    });
-
-    describe("withdrawFeeAmount", function () {
-        beforeEach(async function () {
-
-            await galeonContract.setMintPrice(1);
-            await galeonContract.mint(100, { value: 100 });
-            await galeonContract.setWithrawFee(100); 
-            await galeonContract.redeem(50);
-        });
-
-        it("Should allow owner to withdraw fees", async function () {
-            const initialBalance = await ethers.provider.getBalance(owner.address);
-            const feeAmount = await galeonContract.withdrawFeeAmount();
-            const finalBalance = await ethers.provider.getBalance(owner.address);
-            expect(finalBalance).to.be.above(initialBalance);
-            expect(feeAmount).to.equal(5); // 1% of 50
-        });
-
-        it("Should fail if non-owner tries to withdraw fees", async function () {
-            await expect(galeonContract.connect(nonOwner).withdrawFeeAmount()).to.be.revertedWith("Not_authorized");
-        });
-
-        it("Should fail if there are no fees to withdraw", async function () {
-            await galeonContract.withdrawFeeAmount(); // withdraw all fees first
-            await expect(galeonContract.withdrawFeeAmount()).to.be.revertedWith("No_fees_to_withdraw");
-        });
-    });
-
-    describe("WithrawFee Validations", function () {
-        it("WithrawFee should be get", async function () {
-            expect(await galeonContract.withrawFee()).to.be.equals(0);
-        });
-
-        it("WithrawFee amount should be get", async function () {
-            expect(await galeonContract.withrawFeesAmount()).to.be.equals(0);
-        });
-
-        it("WithrawFee should be set", async function () {
-            await galeonContract.setWithrawFee(100);
-            expect(await galeonContract.withrawFee()).to.be.equals(100);
-        });
-
-        it("if WithrawFee is set to more than MAX_WITHDRAW_FEE, it should be reverted", async function () {
-            await expect(galeonContract.setWithrawFee(201)).to.be.revertedWith("Invalid_withdraw_fee");
-        });
-
-        it("Trying to set WithrawFee by non owner should be reverted", async function () {
-            await expect(galeonContract.connect(nonOwner).setWithrawFee(100)).to.be.revertedWith("Not_authorized");
         });
     });
 
