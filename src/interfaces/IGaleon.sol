@@ -37,7 +37,7 @@ interface IGaleon {
     function mintPrice() external view returns(uint256 _mintPrice);
 
     /// @dev Devuelve el porcentaje actual de la tarifa de retiro
-    function withrawFee() external view returns(uint256 _mintPrice);
+    function withrawFee() external view returns(uint256 _withrawFee);
 
     /// @dev Devuelve el monto total acumulado de la comision cobrado al redeemir tokens
     /// @dev Cada vez que un token es redeemido se debe cobrar una comision en base al `withrawFee` que se acumula en este monto
