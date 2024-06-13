@@ -107,7 +107,20 @@ describe("Galeon Tests ", function () {
 
             expect(await galeonContract.mintPrice()).to.be.equals(0);
         });
+
+        it("Mint price should be set", async function () {
+
+            await galeonContract.setMintPrice(10);
+
+            expect(await galeonContract.mintPrice()).to.be.equals(10);
+        });
     });
+
+   
+       
+    
+
+
 
     describe("WithrawFee Validations",function(){
 
@@ -121,6 +134,14 @@ describe("Galeon Tests ", function () {
             expect(await galeonContract.withrawFeesAmount()).to.be.equals(0);
         });
     });
+
+
+
+
+
+
+
+    
 
 
 
