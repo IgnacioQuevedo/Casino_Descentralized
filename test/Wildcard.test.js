@@ -106,5 +106,17 @@ describe('Wildcard', function () {
         false
       );
     });
+
+    describe('Metadata', function () {
+      beforeEach(async function () {
+        await wildcard.connect(bettingContract).mint(addr1.address, 100, 1);
+      });
+
+      it('Should get bet metadata', async function () {
+        const metadata = await wildcard.getMetadata(1);
+        expect(metadata[0]).to.equal(100);
+        expect(metadata[1]).to.equal(1);
+      });
+    });
   });
 });
