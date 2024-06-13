@@ -154,5 +154,54 @@ describe('Wildcard', function () {
         );
       });
     });
+
+    describe('Reverts', function () {
+      it('Should revert if minting from non-betting contract', async function () {
+        await expect(wildcard.mint(addr1.address, 100, 0)).to.be.revertedWith(
+          'Only_Betting_Contract'
+        );
+      });
+
+      it('Should revert if minting to address zero', async function () {
+        await expect(
+          wildcard
+            .connect(bettingContract)
+            .mint(ethers.constants.AddressZero, 100, 0)
+        ).to.be.revertedWith('Invalid address');
+      });
+
+      it('Should revert if transferring from non-owner', async function () {
+        await wildcard.connect(bettingContract).mint(addr1.address, 100, 0);
+        await expect(
+          wildcard.connect(addr2).transfer(addr1.address, 1)
+        ).to.be.revertedWith('Caller is not the owner');
+      });
+
+      it('Should revert if transferring to address zero', async function () {
+        await wildcard.connect(bettingContract).mint(addr1.address, 100, 0);
+        await expect(
+          wildcard.connect(addr1).transfer(ethers.constants.AddressZero, 1)
+        ).to.be.revertedWith('Invalid address');
+      });
+
+      it('Should revert if approving invalid token ID', async function () {
+        await expect(
+          wildcard.connect(addr1).approve(addr2.address, 2)
+        ).to.be.revertedWith('Invalid token ID');
+      });
+
+      it('Should revert if burning by non-betting contract', async function () {
+        await wildcard.connect(bettingContract).mint(addr1.address, 100, 0);
+        await expect(wildcard.burn(1)).to.be.revertedWith(
+          'Only betting contract can burn'
+        );
+      });
+
+      it('Should revert if burning invalid token ID', async function () {
+        await expect(
+          wildcard.connect(bettingContract).burn(2)
+        ).to.be.revertedWith('Invalid token ID');
+      });
+    });
   });
 });
