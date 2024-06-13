@@ -103,13 +103,21 @@ describe("Galeon Tests ", function () {
 
     describe("MintPrice Validations",function(){
 
-        it("Mint price should be set", async function () {
+        it("Mint price should be get", async function () {
 
             expect(await galeonContract.mintPrice()).to.be.equals(0);
         });
-
-
     })
+
+    describe("WithrawFee Validations",function(){
+
+        it("WithrawFee should be get", async function () {
+
+            expect(await galeonContract.withrawFee()).to.be.equals(0);
+        });
+    })
+
+
 
 
 

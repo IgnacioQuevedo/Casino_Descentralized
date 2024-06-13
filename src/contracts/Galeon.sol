@@ -34,6 +34,7 @@ contract Galeon is IGaleon {
     uint256 public decimals;
     uint256 public totalSupply;
     uint256 public mintPrice;
+    uint256 public _withrawFee;
     
     mapping(address _owner => uint256) public balanceOf;
     mapping(address _owner => mapping(address _spender => uint256 amount)) public allowance;
@@ -41,7 +42,7 @@ contract Galeon is IGaleon {
      
 
     /// @dev Devuelve el porcentaje actual de la tarifa de retiro
-    function withrawFee() external view returns(uint256 _mintPrice){
+    function withrawFee() external view returns(uint256 _withrawFee){
 
     }
 
