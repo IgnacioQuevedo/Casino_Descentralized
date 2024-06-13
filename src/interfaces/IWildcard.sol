@@ -43,7 +43,7 @@ interface IWildcard {
     /// @notice Devuelve la dirección aprobada para administrar en nombre de un propietario de NFT el token de índice indicado
     function allowance(uint256 _tokenId) external view returns (address);
     /// @notice Devuelve si la dirección indicada es un operador para el propietario indicado
-    function operator(address _oener, address _operator) external view returns (bool);
+    function operator(address _owner, address _operator) external view returns (bool);
     /// @notice Devuelve los metadatos del Wildcard (WildcardMetadata) para cada índice de token
     function getMetadata(uint256 _tokenId) external view returns (WildcardMetadata memory);
     /// @notice Devuelve la dirección del contrato de apuestas
