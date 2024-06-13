@@ -35,4 +35,28 @@ describe('Wildcard', function () {
       );
     });
   });
+
+  describe('Getters', function () {
+    it('Should return the correct name', async function () {
+      expect(await wildcard.name()).to.equal('WildCard');
+    });
+
+    it('Should return the correct symbol', async function () {
+      expect(await wildcard.symbol()).to.equal('WC');
+    });
+
+    it('Should return the correct tokenURI', async function () {
+      expect(await wildcard.tokenURI()).to.equal('https://example.com/');
+    });
+
+    it('Should return the correct bettingContract address', async function () {
+      expect(await wildcard.bettingContract()).to.equal(
+        bettingContract.address
+      );
+    });
+
+    it('Should return the correct totalSupply', async function () {
+      expect(await wildcard.totalSupply()).to.equal(0);
+    });
+  });
 });
