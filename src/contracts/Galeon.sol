@@ -147,7 +147,20 @@ contract Galeon is IGaleon {
     /// @dev Debe cobrar las comisiones correspondientes al canjear tokens.
     /// @param _amount Es la cantidad de tokens a canjear
     function redeem(uint256 _amount) external {
-       
+        uint256 amountToRedeem = _amount == 0 ? balanceOf[msg.sender] : _amount;
+        require(amountToRedeem > 0, "Zero_balance");
+        require(balanceOf[msg.sender] >= amountToRedeem, "Insufficient_balance");
+
+        uint256 fee = (amountToRedeem * withrawFee) / ONE_HUNDRED_PERCENT;
+        uint256 amountAfterFee = amountToRedeem - fee;
+
+        withrawFeesAmount += fee;
+        balanceOf[msg.sender] -= amountToRedeem;
+        totalSupply -= amountToRedeem;
+
+        payable(msg.sender).transfer(amountAfterFee);
+
+        emit Transfer(msg.sender, address(0), amountToRedeem);
     }
 
     /// @dev Establece el precio de acuñación

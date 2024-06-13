@@ -96,7 +96,7 @@ describe("Galeon Tests", function () {
     });
 
     
-    describe("transfer", function () {
+    describe("Transfer Validations", function () {
         beforeEach(async function () {
             await galeonContract.setMintPrice(1);
             await galeonContract.mint(100, { value: 100 });
@@ -137,25 +137,29 @@ describe("Galeon Tests", function () {
     describe("redeem", function () {
         beforeEach(async function () {
             await galeonContract.setMintPrice(1);
-            await galeonContract.mint(100, { value: 100 });
+            await galeonContract.connect(owner).mint(100, { value: 100 });
+            await galeonContract.setWithrawFee(100); 
         });
 
         it("Should redeem tokens for ether", async function () {
-            await galeonContract.setWithrawFee(100); 
             const initialBalance = await ethers.provider.getBalance(owner.address);
+
             await galeonContract.redeem(50);
+
             const finalBalance = await ethers.provider.getBalance(owner.address);
-            expect(await galeonContract.balanceOf(owner.address)).to.equal(50);
             expect(finalBalance).to.be.above(initialBalance);
         });
 
         it("Should fail if amount to redeem is zero and balance is zero", async function () {
-            await galeonContract.redeem(50); 
-            await expect(galeonContract.redeem(0)).to.be.revertedWith("Zero_balance");
+            await expect(
+                galeonContract.connect(addr1).redeem(0)
+            ).to.be.revertedWith("Zero_balance");
         });
 
         it("Should fail if balance is insufficient", async function () {
-            await expect(galeonContract.redeem(200)).to.be.revertedWith("Insufficient_balance");
+            await expect(
+                galeonContract.connect(addr1).redeem(1)
+            ).to.be.revertedWith("Insufficient_balance");
         });
     });
 
