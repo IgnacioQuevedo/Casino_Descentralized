@@ -38,10 +38,7 @@ contract Galeon is IGaleon {
     mapping(address _owner => mapping(address _spender => uint256 amount)) public allowance;
 
      
-     // Función para configurar la asignación para el test
-    function setAllowance(address _owner, address _spender, uint256 _amount) external {
-        allowance[_owner][_spender] = _amount;
-    }
+
 
     /// @dev Devuelve el precio actual de acuñación
     function mintPrice() external view returns(uint256 _mintPrice){
@@ -153,7 +150,12 @@ contract Galeon is IGaleon {
     }
 
 
+    // Auxiliary functions to be used in tests:
 
+    // Function to being possible to set an amount of allowance to a user.
+    function setAllowance(address _owner, address _spender, uint256 _amount) external {
+        allowance[_owner][_spender] = _amount;
+    }
 
 }
 

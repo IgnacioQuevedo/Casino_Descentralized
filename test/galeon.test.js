@@ -89,7 +89,7 @@ describe("Galeon Tests ", function () {
     describe("Allowance Validations", function () {
 
 
-        it("Allowance of an account should be set", async function () {
+        it("Allowance of an account should be set and get", async function () {
 
             const [owner, spender] = await ethers.getSigners();
             const amountAllowedToSpent = 1000;
@@ -99,8 +99,6 @@ describe("Galeon Tests ", function () {
 
             expect(allowanceObtained).to.be.equals(amountAllowedToSpent);
         });
-
-
     });
 
 
