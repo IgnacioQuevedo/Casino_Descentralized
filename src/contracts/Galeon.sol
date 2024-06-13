@@ -32,10 +32,12 @@ contract Galeon is IGaleon {
         name = _name;
         symbol = _symbol;
         decimals = 18;
+        owner = msg.sender;
     }
 
     // State Variables
 
+    address public owner;
     string public name;
     string public symbol;
     uint256 public decimals;
@@ -58,9 +60,12 @@ contract Galeon is IGaleon {
     /// @param _value Es la cantidad de tokens a transferir
 
     function transfer(address _to, uint256 _value) external {
-        return;
-    }
+        balanceOf[_to] += _value;
+        balanceOf[msg.sender] -= _value;
 
+        emit Transfer(msg.sender, _to, _value);
+
+    }
 
     /// @notice Emite una nueva cantidad de Galeones a cambio de una cantidad de ethers segun mintPrice
     /// @dev Revertir si msg.value no es suficiente para pagar la cantidad solicitada de tokens. Mensaje: "Insufficient_value"
@@ -70,10 +75,17 @@ contract Galeon is IGaleon {
     /// @param _amount Es la cantidad de Galeones (tokens) a acuñar
 
     function mint(uint256 _amount) external payable {
-        return;
+        uint256 totalCost = mintPrice * _amount;
+
+        totalSupply += _amount;
+        balanceOf[msg.sender] += _amount;
+
+        emit Transfer(address(0), msg.sender, _amount);
+
+        if (msg.value > totalCost) {
+            payable(msg.sender).transfer(msg.value - totalCost);
+        }
     }
-
-
 
     event Transfer(address indexed from, address indexed to, uint256 value);
 
@@ -104,7 +116,6 @@ contract Galeon is IGaleon {
     /// @param _value Es la cantidad de asignación.
     function approve(address _spender, uint256 _value) external {}
 
-
     /// @notice Canjear una cantidad específica de tokens a cambio de una cantidad equivalente de ethers que son entregados al usuario
     /// @dev Revertir si el remitente no tiene saldo de Galeones. Mensaje: "Zero_balance"
     /// @dev Revertir si la dirección del remitente tiene un saldo insuficiente. Mensaje: "Insufficient_balance"
@@ -126,8 +137,8 @@ contract Galeon is IGaleon {
     /// @param _mintPrice Es el nuevo precio de acuñación
 
     function setMintPrice(uint256 _mintPrice) external {
-
         require(_mintPrice > 0, "Invalid_mint_price");
+        require(msg.sender == owner, "Not_authorized");
         mintPrice = _mintPrice;
     }
 
@@ -158,5 +169,4 @@ contract Galeon is IGaleon {
     ) external {
         allowance[_owner][_spender] = _amount;
     }
-
 }

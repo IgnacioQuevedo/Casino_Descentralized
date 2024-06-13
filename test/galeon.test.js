@@ -119,13 +119,14 @@ describe("Galeon Tests ", function () {
 
             await expect(galeonContract.setMintPrice(0)).to.be.revertedWith("Invalid_mint_price");
         });
+
+        it("Trying to set mint price by non owner should be reverted", async function () {
+
+            const [owner,nonOwner] = await ethers.getSigners();
+
+            await expect(galeonContract.connect(_).setMintPrice(10)).to.be.revertedWith("Ownable: caller is not the owner");
+        });
     });
-
-   
-       
-    
-
-
 
     describe("WithrawFee Validations",function(){
 
