@@ -34,25 +34,13 @@ contract Galeon is IGaleon {
     uint256 public decimals;
     uint256 public totalSupply;
     uint256 public mintPrice;
-    uint256 public _withrawFee;
+    uint256 public withrawFee;
+    uint256 public withrawFeesAmount;
     
     mapping(address _owner => uint256) public balanceOf;
     mapping(address _owner => mapping(address _spender => uint256 amount)) public allowance;
 
-     
-
-    /// @dev Devuelve el porcentaje actual de la tarifa de retiro
-    function withrawFee() external view returns(uint256 _withrawFee){
-
-    }
-
-    /// @dev Devuelve el monto total acumulado de la comision cobrado al redeemir tokens
-    /// @dev Cada vez que un token es redeemido se debe cobrar una comision en base al `withrawFee` que se acumula en este monto
-    /// @dev En cada operacion de redeem compute el monto de la comision a cobrar de la siguiente manera y sumelo al monto acumulado:
-    /// (_amount * withrawFee) / ONE_HUNDRED_PERCENT 
-    function withrawFeesAmount() external view returns(uint256 _mintPrice){
-
-    }
+    
 
     /// @notice Transfiere la cantidad `_value` de tokens a la dirección `_to`
     /// @dev En caso de éxito debe activar el evento `Transfer`.
@@ -111,6 +99,11 @@ contract Galeon is IGaleon {
     /// @dev Los Galeones canjeados deben ser quemados.
     /// @dev Debe cobrar las comisiones correspondientes al canjear tokens.
     /// @param _amount Es la cantidad de tokens a canjear
+     /// @dev Cada vez que un token es redeemido se debe cobrar una comision en base al `withrawFee` que se acumula en este monto
+    /// @dev En cada operacion de redeem compute el monto de la comision a cobrar de la siguiente manera y sumelo al monto acumulado:
+    /// (_amount * withrawFee) / ONE_HUNDRED_PERCENT 
+
+
     function redeem(uint256 _amount) external{
 
     }

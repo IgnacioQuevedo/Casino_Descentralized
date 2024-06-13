@@ -107,7 +107,7 @@ describe("Galeon Tests ", function () {
 
             expect(await galeonContract.mintPrice()).to.be.equals(0);
         });
-    })
+    });
 
     describe("WithrawFee Validations",function(){
 
@@ -115,7 +115,12 @@ describe("Galeon Tests ", function () {
 
             expect(await galeonContract.withrawFee()).to.be.equals(0);
         });
-    })
+
+        it("WithrawFee amount should be get", async function () {
+
+            expect(await galeonContract.withrawFeesAmount()).to.be.equals(0);
+        });
+    });
 
 
 
