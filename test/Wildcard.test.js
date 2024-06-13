@@ -59,4 +59,26 @@ describe('Wildcard', function () {
       expect(await wildcard.totalSupply()).to.equal(0);
     });
   });
+
+  describe('Mappings', function () {
+    it('Should correctly initialize mappings', async function () {
+      expect(await wildcard.totalSupply()).to.equal(0);
+      expect(await wildcard.balances(addr1.address)).to.equal(0);
+      await expect(wildcard.ownerOf(1)).to.be.revertedWith('Invalid token ID');
+    });
+
+    it('Should correctly update balances mapping when minting a token', async function () {
+      await wildcard.connect(bettingContract).mint(addr1.address, 100, 1);
+      expect(await wildcard.balances(addr1.address)).to.equal(1);
+      expect(await wildcard.ownerOf(1)).to.equal(addr1.address);
+    });
+
+    it('Should correctly update balances mapping when transferring a token', async function () {
+      await wildcard.connect(bettingContract).mint(addr1.address, 100, 1);
+      await wildcard.connect(addr1).transfer(addr2.address, 1);
+      expect(await wildcard.balances(addr1.address)).to.equal(0);
+      expect(await wildcard.balances(addr2.address)).to.equal(1);
+      expect(await wildcard.ownerOf(1)).to.equal(addr2.address);
+    });
+  });
 });
