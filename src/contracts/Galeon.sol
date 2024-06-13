@@ -127,7 +127,6 @@ contract Galeon is IGaleon {
 
     function setMintPrice(uint256 _mintPrice) external {
 
-        // Revertir si _mintPrice es cero
         require(_mintPrice > 0, "Invalid_mint_price");
         mintPrice = _mintPrice;
     }

@@ -114,6 +114,11 @@ describe("Galeon Tests ", function () {
 
             expect(await galeonContract.mintPrice()).to.be.equals(10);
         });
+
+        it("if Mint price is set to 0, it should be reverted", async function () {
+
+            await expect(galeonContract.setMintPrice(0)).to.be.revertedWith("Invalid_mint_price");
+        });
     });
 
    
