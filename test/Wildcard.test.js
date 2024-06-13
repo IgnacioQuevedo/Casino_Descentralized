@@ -1,5 +1,9 @@
 const { expect } = require('chai');
 const { ethers } = require('hardhat');
+const { WildcardType } = {
+  DayBefore: 0,
+  doubleSpending: 1,
+};
 
 describe('Wildcard', function () {
   let Wildcard;
@@ -116,6 +120,38 @@ describe('Wildcard', function () {
         const metadata = await wildcard.getMetadata(1);
         expect(metadata[0]).to.equal(100);
         expect(metadata[1]).to.equal(1);
+      });
+    });
+
+    describe('Burn', function () {
+      let wildcard;
+
+      beforeEach(async function () {
+        Wildcard = await ethers.getContractFactory('Wildcard');
+        [owner, addr1, addr2, bettingContract] = await ethers.getSigners();
+        wildcard = await Wildcard.deploy(
+          'WildCard',
+          'WC',
+          'https://example.com/',
+          bettingContract.address
+        );
+
+        await wildcard.connect(bettingContract).mint(addr1.address, 100, 0);
+        await wildcard.connect(bettingContract).mint(addr1.address, 101, 0);
+      });
+
+      it('Should burn a token', async function () {
+        expect(await wildcard.totalSupply()).to.equal(2);
+        expect(await wildcard.balanceOf(addr1.address)).to.equal(2);
+        expect(await wildcard.ownerOf(1)).to.equal(addr1.address);
+
+        await wildcard.connect(bettingContract).burn(1);
+
+        expect(await wildcard.totalSupply()).to.equal(1);
+        expect(await wildcard.balanceOf(addr1.address)).to.equal(1);
+        await expect(wildcard.ownerOf(1)).to.be.revertedWith(
+          'Invalid token ID'
+        );
       });
     });
   });
