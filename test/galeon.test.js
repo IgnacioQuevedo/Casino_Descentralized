@@ -101,6 +101,16 @@ describe("Galeon Tests ", function () {
         });
     });
 
+    describe("MintPrice Validations",function(){
+
+        it("Mint price should be set", async function () {
+
+            expect(await galeonContract.mintPrice()).to.be.equals(0);
+        });
+
+
+    })
+
 
 
 

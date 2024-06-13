@@ -33,17 +33,12 @@ contract Galeon is IGaleon {
     string public symbol;
     uint256 public decimals;
     uint256 public totalSupply;
+    uint256 public mintPrice;
     
     mapping(address _owner => uint256) public balanceOf;
     mapping(address _owner => mapping(address _spender => uint256 amount)) public allowance;
 
      
-
-
-    /// @dev Devuelve el precio actual de acuñación
-    function mintPrice() external view returns(uint256 _mintPrice){
-
-    }
 
     /// @dev Devuelve el porcentaje actual de la tarifa de retiro
     function withrawFee() external view returns(uint256 _mintPrice){
