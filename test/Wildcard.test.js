@@ -265,4 +265,92 @@ describe('Wildcard', function () {
       });
     });
   });
+
+  describe('safeTransfer', function () {
+    let tokenOwner, tokenReceiver, nonOwner;
+    const tokenId = 1;
+    const invalidTokenId = 999; // Ensure this is an invalid ID
+    const zeroAddress = ethers.constants.AddressZero;
+
+    beforeEach(async function () {
+      [tokenOwner, tokenReceiver, nonOwner] = await ethers.getSigners();
+      await wildcard.connect(bettingContract).mint(tokenOwner.address, 100, 0);
+    });
+
+    it('Should transfer token to a regular address', async function () {
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .safeTransfer(tokenReceiver.address, tokenId)
+      )
+        .to.emit(wildcard, 'Transfer')
+        .withArgs(tokenOwner.address, tokenReceiver.address, tokenId);
+      expect(await wildcard.ownerOf(tokenId)).to.equal(tokenReceiver.address);
+    });
+
+    it('Should transfer token to a contract implementing IERC721TokenReceiver', async function () {
+      const ERC721Receiver = await ethers.getContractFactory('ERC721Receiver');
+      const receiverContract = await ERC721Receiver.deploy();
+
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .safeTransfer(receiverContract.address, tokenId)
+      )
+        .to.emit(wildcard, 'Transfer')
+        .withArgs(tokenOwner.address, receiverContract.address, tokenId);
+      expect(await wildcard.ownerOf(tokenId)).to.equal(
+        receiverContract.address
+      );
+    });
+
+    it('Should revert if caller is not the owner', async function () {
+      await expect(
+        wildcard.connect(nonOwner).safeTransfer(tokenReceiver.address, tokenId)
+      ).to.be.revertedWith('Not_the_owner');
+    });
+
+    it('Should revert if token ID is invalid', async function () {
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .safeTransfer(tokenReceiver.address, invalidTokenId)
+      ).to.be.revertedWith('Invalid token ID');
+    });
+
+    it('Should revert if transferring to the zero address', async function () {
+      await expect(
+        wildcard.connect(tokenOwner).safeTransfer(zeroAddress, tokenId)
+      ).to.be.revertedWith('Invalid_address');
+    });
+
+    it('Should revert if transferring to a contract that does not implement IERC721TokenReceiver', async function () {
+      const nonReceiverBytecode =
+        '0x6080604052348015600f57600080fd5b5060358061001e6000396000f3fe6080604052600080fdfea2646970667358221220bb966b938954533d1a5787fa6950d44431a0d472f4f01c61f6bb0652e40b806064736f6c63430008120033';
+      const nonReceiverABI = [];
+      const factory = new ethers.ContractFactory(
+        nonReceiverABI,
+        nonReceiverBytecode,
+        tokenOwner
+      );
+      const nonReceiverContract = await factory.deploy();
+      await nonReceiverContract.deployed();
+
+      try {
+        await wildcard
+          .connect(tokenOwner)
+          .safeTransfer(nonReceiverContract.address, tokenId);
+
+        assert.fail('Transfer should have reverted');
+      } catch (err) {
+        const revertWithoutReason = err.message.includes(
+          'Transaction reverted without a reason string'
+        );
+        const callError = err.message.includes(
+          'The transaction has been reverted to the initial state'
+        );
+        expect(revertWithoutReason || callError).to.be.true;
+      }
+    });
+  });
 });

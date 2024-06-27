@@ -2,13 +2,13 @@
 pragma solidity 0.8.24;
 
 import "src/interfaces/IWildcard.sol";
+import "../interfaces/IERC721TokenReceiver.sol";
 
 contract Wildcard is IWildcard {
-
     // Max withdraw fee 2%
-    uint256 constant public MAX_WITHDRAW_FEE = 200;
+    uint256 public constant MAX_WITHDRAW_FEE = 200;
     // Constante for 100%
-    uint256 constant public ONE_HUNDRED_PERCENT = 10_000;
+    uint256 public constant ONE_HUNDRED_PERCENT = 10_000;
 
     string public name;
     string public symbol;
@@ -20,21 +20,36 @@ contract Wildcard is IWildcard {
     mapping(address => uint256) public balances;
     mapping(uint256 => address) private _owners;
     mapping(uint256 => address) public allowed;
-    mapping(WildcardType => uint256) private _mintPrice; 
+    mapping(WildcardType => uint256) private _mintPrice;
     mapping(address => mapping(address => bool)) public operator;
     mapping(uint256 => WildcardMetadata) public wildcardMetadata;
 
-    event Transfer(address indexed _from, address indexed _to, uint256 _tokenId);
-    event Approval(address indexed _owner, address indexed _approved, uint256 _tokenId);
+    event Transfer(
+        address indexed _from,
+        address indexed _to,
+        uint256 _tokenId
+    );
+    event Approval(
+        address indexed _owner,
+        address indexed _approved,
+        uint256 _tokenId
+    );
 
-    constructor(string memory _name, string memory _symbol, string memory _tokenURI, address _bettingContract) {
+    constructor(
+        string memory _name,
+        string memory _symbol,
+        string memory _tokenURI,
+        address _bettingContract
+    ) {
         name = _name;
         symbol = _symbol;
         tokenURI = _tokenURI;
         bettingContract = _bettingContract;
     }
 
-    function balanceOf(address _owner) external view override returns (uint256) {
+    function balanceOf(
+        address _owner
+    ) external view override returns (uint256) {
         return balances[_owner];
     }
 
@@ -44,47 +59,97 @@ contract Wildcard is IWildcard {
         return owner;
     }
 
-    function getMetadata(uint256 _tokenId) external view override returns (WildcardMetadata memory) {
+    function getMetadata(
+        uint256 _tokenId
+    ) external view override returns (WildcardMetadata memory) {
         return wildcardMetadata[_tokenId];
     }
 
-    function mintPrice(WildcardType _WildcardType) external view override returns (uint256) {
+    function mintPrice(
+        WildcardType _WildcardType
+    ) external view override returns (uint256) {
         return _mintPrice[_WildcardType];
     }
 
-    function setMintPrice(WildcardType _WildcardType, uint256 _mintprice) external override {
+    function setMintPrice(
+        WildcardType _WildcardType,
+        uint256 _mintprice
+    ) external override {
         require(msg.sender == bettingContract, "Only_Betting_Contract");
-        require(_WildcardType == WildcardType.DayBefore || _WildcardType == WildcardType.doubleSpending, "Invalid_WildcardType");
+        require(
+            _WildcardType == WildcardType.DayBefore ||
+                _WildcardType == WildcardType.doubleSpending,
+            "Invalid_WildcardType"
+        );
         require(_mintprice > 0, "Invalid_mintprice");
 
         _mintPrice[_WildcardType] = _mintprice;
     }
 
     function safeTransfer(address _to, uint256 _tokenId) external override {
+        require(ownerOf(_tokenId) == msg.sender, "Not_the_owner");
+        require(_tokenId <= _currentTokenID, "Invalid_tokenId");
+        require(_to != address(0), "Invalid_address");
+
         transfer(_to, _tokenId);
+
+        if (_to.code.length > 0) {
+            bytes4 retval = IERC721TokenReceiver(_to).onERC721Received(
+                msg.sender,
+                msg.sender,
+                _tokenId,
+                ""
+            );
+
+            require(
+                retval == IERC721TokenReceiver.onERC721Received.selector,
+                "Invalid_contract"
+            );
+        }
+
+        emit Transfer(msg.sender, _to, _tokenId);
     }
 
-    function safeTransferFrom(address _from, address _to, uint256 _tokenId) external override {
+    function safeTransferFrom(
+        address _from,
+        address _to,
+        uint256 _tokenId
+    ) external override {
         require(ownerOf(_tokenId) == _from, "Caller is not the owner");
-        require(msg.sender == _from || msg.sender == allowed[_tokenId] || operator[_from][msg.sender], "Not authorized");
+        require(
+            msg.sender == _from ||
+                msg.sender == allowed[_tokenId] ||
+                operator[_from][msg.sender],
+            "Not authorized"
+        );
         transfer(_to, _tokenId);
     }
 
     function approve(address _approved, uint256 _tokenId) external override {
         address owner = ownerOf(_tokenId);
-        require(msg.sender == owner || operator[owner][msg.sender], "Not authorized");
+        require(
+            msg.sender == owner || operator[owner][msg.sender],
+            "Not authorized"
+        );
         require(_tokenId <= _currentTokenID, "Invalid token ID");
 
         allowed[_tokenId] = _approved;
         emit Approval(owner, _approved, _tokenId);
     }
 
-    function setApprovalForAll(address _operator, bool _approved) external override {
+    function setApprovalForAll(
+        address _operator,
+        bool _approved
+    ) external override {
         require(_operator != address(0), "Invalid operator");
         operator[msg.sender][_operator] = _approved;
     }
 
-    function mint(address _to, uint256 _betId, WildcardType _wildcardType) external override {
+    function mint(
+        address _to,
+        uint256 _betId,
+        WildcardType _wildcardType
+    ) external override {
         require(msg.sender == bettingContract, "Only_Betting_Contract");
         require(_to != address(0), "Invalid address");
 
@@ -104,7 +169,10 @@ contract Wildcard is IWildcard {
     }
 
     function burn(uint256 _tokenId) external override {
-        require(msg.sender == bettingContract, "Only betting contract can burn");
+        require(
+            msg.sender == bettingContract,
+            "Only betting contract can burn"
+        );
         address owner = ownerOf(_tokenId);
         require(owner != address(0), "Invalid token ID");
 
@@ -132,14 +200,14 @@ contract Wildcard is IWildcard {
         return _currentTokenID;
     }
 
-    function allowance(uint256 _tokenId) external view returns (address){
+    function allowance(uint256 _tokenId) external view returns (address) {
         return allowed[_tokenId];
     }
 
     function getWildcardTypes() external pure returns (WildcardType[] memory) {
-    WildcardType[] memory enumValues = new WildcardType[](2); 
-    enumValues[0] = WildcardType.DayBefore;
-    enumValues[1] = WildcardType.doubleSpending;
-    return enumValues;
-}
+        WildcardType[] memory enumValues = new WildcardType[](2);
+        enumValues[0] = WildcardType.DayBefore;
+        enumValues[1] = WildcardType.doubleSpending;
+        return enumValues;
+    }
 }
