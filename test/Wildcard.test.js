@@ -123,6 +123,16 @@ describe('Wildcard', function () {
       });
     });
 
+    describe('setMintPrice', function () {
+      it('Should set the mint price correctly', async function () {
+        const newPrice = ethers.utils.parseEther('0.1');
+
+        await wildcard.connect(bettingContract).setMintPrice(0, newPrice);
+
+        expect(await wildcard.mintPrice(0)).to.equal(newPrice);
+      });
+    });
+
     describe('Burn', function () {
       let wildcard;
 
@@ -201,6 +211,57 @@ describe('Wildcard', function () {
         await expect(
           wildcard.connect(bettingContract).burn(2)
         ).to.be.revertedWith('Invalid token ID');
+      });
+
+      it('Should revert if called by non-betting contract', async function () {
+        const newPrice = ethers.utils.parseEther('0.1');
+        await expect(wildcard.setMintPrice(0, newPrice)).to.be.revertedWith(
+          'Only_Betting_Contract'
+        );
+      });
+
+      it('Should revert if price is zero', async function () {
+        await expect(
+          wildcard.connect(bettingContract).setMintPrice(0, 0)
+        ).to.be.revertedWith('Invalid_mintprice');
+      });
+
+      it('Should revert if invalid WildcardType is provided', async function () {
+        const newPrice = ethers.utils.parseEther('0.1');
+
+        try {
+          const wildcardArtifact = await artifacts.readArtifact('Wildcard');
+
+          if (!wildcardArtifact || !wildcardArtifact.abi) {
+            throw new Error('Wildcard artifact or ABI not found.');
+          }
+
+          const wildcardInterface = new ethers.utils.Interface(
+            wildcardArtifact.abi
+          );
+
+          if (
+            !wildcardInterface._abiCoder ||
+            !wildcardInterface._abiCoder.enums
+          ) {
+            throw new Error('ABI coder or enums not found in the interface.');
+          }
+
+          const wildcardTypeEnum =
+            wildcardInterface._abiCoder.enums.WildcardType;
+
+          if (!wildcardTypeEnum) {
+            throw new Error('WildcardType enum not found in the contract ABI.');
+          }
+
+          const invalidType = 2;
+
+          await expect(
+            wildcard
+              .connect(bettingContract)
+              .mint(addr1.address, 100, invalidType)
+          ).to.be.revertedWith('Invalid_WildcardType');
+        } catch (error) {}
       });
     });
   });

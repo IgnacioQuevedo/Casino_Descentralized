@@ -19,7 +19,7 @@ contract Wildcard is IWildcard {
     uint256 private _currentTokenID;
     mapping(address => uint256) public balances;
     mapping(uint256 => address) private _owners;
-    mapping(uint256 => address) public allowance;
+    mapping(uint256 => address) public allowed;
     mapping(WildcardType => uint256) private _mintPrice; 
     mapping(address => mapping(address => bool)) public operator;
     mapping(uint256 => WildcardMetadata) public wildcardMetadata;
@@ -54,7 +54,9 @@ contract Wildcard is IWildcard {
 
     function setMintPrice(WildcardType _WildcardType, uint256 _mintprice) external override {
         require(msg.sender == bettingContract, "Only_Betting_Contract");
-        require(_mintprice > 0, "Invalid mintprice");
+        require(_WildcardType == WildcardType.DayBefore || _WildcardType == WildcardType.doubleSpending, "Invalid_WildcardType");
+        require(_mintprice > 0, "Invalid_mintprice");
+
         _mintPrice[_WildcardType] = _mintprice;
     }
 
@@ -64,7 +66,7 @@ contract Wildcard is IWildcard {
 
     function safeTransferFrom(address _from, address _to, uint256 _tokenId) external override {
         require(ownerOf(_tokenId) == _from, "Caller is not the owner");
-        require(msg.sender == _from || msg.sender == allowance[_tokenId] || operator[_from][msg.sender], "Not authorized");
+        require(msg.sender == _from || msg.sender == allowed[_tokenId] || operator[_from][msg.sender], "Not authorized");
         transfer(_to, _tokenId);
     }
 
@@ -73,7 +75,7 @@ contract Wildcard is IWildcard {
         require(msg.sender == owner || operator[owner][msg.sender], "Not authorized");
         require(_tokenId <= _currentTokenID, "Invalid token ID");
 
-        allowance[_tokenId] = _approved;
+        allowed[_tokenId] = _approved;
         emit Approval(owner, _approved, _tokenId);
     }
 
@@ -129,4 +131,15 @@ contract Wildcard is IWildcard {
     function currentTokenID() external view override returns (uint256) {
         return _currentTokenID;
     }
+
+    function allowance(uint256 _tokenId) external view returns (address){
+        return allowed[_tokenId];
+    }
+
+    function getWildcardTypes() external pure returns (WildcardType[] memory) {
+    WildcardType[] memory enumValues = new WildcardType[](2); 
+    enumValues[0] = WildcardType.DayBefore;
+    enumValues[1] = WildcardType.doubleSpending;
+    return enumValues;
+}
 }
