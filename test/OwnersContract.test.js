@@ -50,12 +50,32 @@ describe("OwnersContract Tests", function () {
     describe("GetOwner Validations", function () {
         it("GetOwner should return owner meta data", async function () {
             const ownerData = await ownersContract.getOwner(owner.address);
-            
+
             expect(ownerData.isOwner).to.be.true;
             expect(ownerData.ownerIndex).to.be.equal(0);
             expect(ownerData.galeonsToClaim).to.be.equal(0);
             expect(ownerData.ethToClaim).to.be.equal(0);
         });
     });
+
+    describe("AddOwner Validations", function () {
+        it("Should add a new owner", async function () {
+
+            await ownersContract.addOwner(nonOwner.address);
+    
+            expect(await ownersContract.isOwner(nonOwner.address)).to.be.true;
+
+            const ownerData = await ownersContract.getOwner(nonOwner.address);
+            expect(ownerData.isOwner).to.be.true;
+            expect(ownerData.ownerIndex).to.be.equal(1); // because it's the second owner (First is the creator)
+            expect(ownerData.galeonsToClaim).to.be.equal(0);
+            expect(ownerData.ethToClaim).to.be.equal(0);
+    
+            expect(await ownersContract.ownersCount()).to.be.equal(2);
+        });
+    
+       
+    });
+    
     
 });

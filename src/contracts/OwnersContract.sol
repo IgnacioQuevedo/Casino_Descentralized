@@ -25,7 +25,6 @@ contract OwnersContract is IOwnersContract {
         ownersCount = 1;
     }
 
-    /// @dev Devuelve los metadatos de un propietario de protocolo para el _propietario recibido como parámetro. Othersie devuelve metadatos vacíos
     function getOwner(address _owner) external view returns(Owner memory _ownerMetadata){
         return ownerMetadata[_owner];
     }
@@ -36,7 +35,19 @@ contract OwnersContract is IOwnersContract {
     /// @dev Agregue la direccion del nuevo owner en las dos listas dispuestas en el state del contrato
     /// @dev Actualizar los saldos de Galeones y ETH a retirar de todos los owners antes de agregar al owner
     /// @param _owner La dirección del nuevo owner
-    function addOwner(address _owner) external {}
+    function addOwner(address _owner) external {
+
+        require(isOwner[msg.sender], "Not_an_owner");
+        require(!isOwner[_owner], "Already_an_owner");
+
+        //Need to implement the logic to update the balances of all the owners
+
+        isOwner[_owner] = true;
+        ownersCount += 1;
+        Owner memory ownerMetada = Owner(true, ownersCount -1, 0, 0);
+        ownerMetadata[_owner] = ownerMetada;
+        ownersList[ownersCount] = _owner;
+    }
     /// @notice Permite elimina un owner del protocolo
     /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
     /// @dev Revertir si _owner no es un owner, con "Not_an_owner"
