@@ -2,12 +2,16 @@
 pragma solidity 0.8.24;
 
 import "src/interfaces/IGaleon.sol";
+import "src/contracts/OwnersContract.sol";
 
 contract Galeon is IGaleon {
     // Max withdraw fee 2%
     uint256 public constant MAX_WITHDRAW_FEE = 200;
     // Constante for 100%
     uint256 public constant ONE_HUNDRED_PERCENT = 10_000;
+
+    address public ownersContractAddress;
+    OwnersContract public ownersContract;
 
     string public name;
     string public symbol;
@@ -16,7 +20,6 @@ contract Galeon is IGaleon {
     uint256 public mintPrice;
     uint256 public withrawFee;
     uint256 public withrawFeesAmount;
-    address public owner;
 
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
@@ -28,17 +31,26 @@ contract Galeon is IGaleon {
         uint256 value
     );
 
-    constructor(string memory _name, string memory _symbol) {
+    constructor(
+        string memory _name,
+        string memory _symbol,
+        address _ownersContractAddress
+    ) {
         require(bytes(_name).length > 0, "Token name must not be empty");
         require(
             bytes(_symbol).length > 2,
             "Token Symbol must be greater than 2 characters"
         );
+        require(
+            _ownersContractAddress != address(0),
+            "Invalid_owners_contract_address"
+        );
 
         name = _name;
         symbol = _symbol;
         decimals = 18;
-        owner = msg.sender;
+        ownersContractAddress = _ownersContractAddress;
+        ownersContract = OwnersContract(_ownersContractAddress);
     }
 
     function transfer(address _to, uint256 _value) external {
@@ -124,19 +136,19 @@ contract Galeon is IGaleon {
 
     function setMintPrice(uint256 _mintPrice) external {
         require(_mintPrice > 0, "Invalid_mint_price");
-        require(msg.sender == owner, "Not_authorized");
+        require(ownersContract.isOwner(msg.sender), "Not_authorized");
 
         mintPrice = _mintPrice;
     }
 
     function setWithrawFee(uint256 _fee) external {
         require(_fee > 0 && _fee <= MAX_WITHDRAW_FEE, "Invalid_withdraw_fee");
-        require(msg.sender == owner, "Not_authorized");
+        require(ownersContract.isOwner(msg.sender), "Not_authorized");
         withrawFee = _fee;
     }
 
     function withdrawFeeAmount() external returns (uint256 _feeAmount) {
-        require(msg.sender == owner, "Not_authorized");
+        require(ownersContract.isOwner(msg.sender), "Not_authorized");
         require(withrawFeesAmount > 0, "No_fees_to_withdraw");
         require(
             address(this).balance >= withrawFeesAmount,
@@ -145,7 +157,7 @@ contract Galeon is IGaleon {
 
         uint256 feeAmount = withrawFeesAmount;
         withrawFeesAmount = 0;
-        payable(owner).transfer(feeAmount);
+        payable(msg.sender).transfer(feeAmount);
         return feeAmount;
     }
 }

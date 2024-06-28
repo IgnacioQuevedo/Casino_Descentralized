@@ -5,12 +5,18 @@ describe("Galeon Tests", function () {
     const _name = "Galeon";
     const _symbol = "GAL";
     let galeonContract;
-    let owner, addr1, nonOwner;
+    let ownersContract;
+    let owner, addr1, addr2, nonOwner;
 
     beforeEach(async function () {
         [owner, addr1, addr2, nonOwner] = await ethers.getSigners();
+
+        const OwnersContract = await ethers.getContractFactory("OwnersContract");
+        ownersContract = await OwnersContract.deploy();
+        await ownersContract.deployed();
+
         const Galeon = await ethers.getContractFactory("Galeon");
-        galeonContract = await Galeon.deploy(_name, _symbol);
+        galeonContract = await Galeon.deploy(_name, _symbol, ownersContract.address);
         await galeonContract.deployed();
     });
 
@@ -18,15 +24,18 @@ describe("Galeon Tests", function () {
         it("Given correct values, Galeon should deploy", async function () {
             expect(await galeonContract.name()).to.equal(_name);
             expect(await galeonContract.symbol()).to.equal(_symbol);
-            expect(await galeonContract.owner()).to.equal(owner.address);
+            expect(await galeonContract.ownersContractAddress()).to.equal(ownersContract.address);
         });
 
         it("Given incorrect values, Galeon should not deploy", async function () {
             const Galeon = await ethers.getContractFactory("Galeon");
-            await expect(Galeon.deploy("", _symbol)).to.be.revertedWith("Token name must not be empty");
-            await expect(Galeon.deploy(_name, "G")).to.be.revertedWith("Token Symbol must be greater than 2 characters");
+            await expect(Galeon.deploy("", _symbol, ownersContract.address)).to.be.revertedWith("Token name must not be empty");
+            await expect(Galeon.deploy(_name, "G", ownersContract.address)).to.be.revertedWith("Token Symbol must be greater than 2 characters");
+            await expect(Galeon.deploy(_name, _symbol, ethers.constants.AddressZero)).to.be.revertedWith("Invalid_owners_contract_address");
         });
     });
+
+
 
     describe("Name Validations", function () {
         it("Name value should be get", async function () {
@@ -404,7 +413,5 @@ describe("Galeon Tests", function () {
 
 
     });
-
-
 
 });
