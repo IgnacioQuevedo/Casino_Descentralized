@@ -115,6 +115,10 @@ describe("Galeon Tests", function () {
             await expect(galeonContract.setMintPrice(0)).to.be.revertedWith("Invalid_mint_price");
         });
 
+        it("Should revert if value sent is less than the total cost", async function () {
+            await expect(galeonContract.mint(100, { value: 50 })).to.be.revertedWith("Insufficient_value");
+        });
+
     
     });
     
