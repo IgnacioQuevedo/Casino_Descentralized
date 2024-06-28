@@ -281,6 +281,11 @@ describe("Galeon Tests", function () {
             await expect(galeonContract.approve(ethers.constants.AddressZero, 50))
                 .to.be.revertedWith("Invalid_address");
         });
+
+        it("Should revert if value exceeds sender's balance", async function () {
+            await expect(galeonContract.approve(addr1.address, 200))
+                .to.be.revertedWith("Insufficient_balance");
+        });
     
     
     });
