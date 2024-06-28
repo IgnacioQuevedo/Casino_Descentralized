@@ -20,6 +20,7 @@ contract Wildcard is IWildcard {
     mapping(address => uint256) public balances;
     mapping(uint256 => address) private _owners;
     mapping(uint256 => address) public allowed;
+    mapping(uint256 => address) private _tokenApprovals;
     mapping(WildcardType => uint256) private _mintPrice;
     mapping(address => mapping(address => bool)) public operator;
     mapping(uint256 => WildcardMetadata) public wildcardMetadata;
@@ -115,25 +116,45 @@ contract Wildcard is IWildcard {
         address _to,
         uint256 _tokenId
     ) external override {
-        require(ownerOf(_tokenId) == _from, "Caller is not the owner");
+        require(_tokenId <= _currentTokenID, "Invalid_tokenId");
+        require(_to != address(0), "Invalid_address");
+        require(ownerOf(_tokenId) == _from, "Not_the_owner");
         require(
-            msg.sender == _from ||
-                msg.sender == allowed[_tokenId] ||
-                operator[_from][msg.sender],
-            "Not authorized"
+            _from == msg.sender ||
+                operator[_from][msg.sender] ||
+                allowed[_tokenId] == msg.sender,
+            "Not_authorized"
         );
+
         transfer(_to, _tokenId);
+
+        if (_to.code.length > 0) {
+            bytes4 retval = IERC721TokenReceiver(_to).onERC721Received(
+                msg.sender,
+                _from,
+                _tokenId,
+                ""
+            );
+
+            require(
+                retval == IERC721TokenReceiver.onERC721Received.selector,
+                "Invalid_contract"
+            );
+        }
+
+        emit Transfer(_from, _to, _tokenId);
     }
 
     function approve(address _approved, uint256 _tokenId) external override {
+        require(_tokenId <= _currentTokenID, "Invalid_tokenId");
         address owner = ownerOf(_tokenId);
         require(
-            msg.sender == owner || operator[owner][msg.sender],
-            "Not authorized"
+            owner == msg.sender || operator[owner][msg.sender],
+            "Not_authorized"
         );
-        require(_tokenId <= _currentTokenID, "Invalid token ID");
 
         allowed[_tokenId] = _approved;
+
         emit Approval(owner, _approved, _tokenId);
     }
 
@@ -141,7 +162,8 @@ contract Wildcard is IWildcard {
         address _operator,
         bool _approved
     ) external override {
-        require(_operator != address(0), "Invalid operator");
+        require(_operator != address(0), "Invalid_operator");
+
         operator[msg.sender][_operator] = _approved;
     }
 
@@ -185,15 +207,14 @@ contract Wildcard is IWildcard {
     }
 
     function transfer(address _to, uint256 _tokenId) public {
+        delete allowed[_tokenId];
+
         address owner = ownerOf(_tokenId);
-        require(owner == msg.sender, "Caller is not the owner");
         require(_to != address(0), "Invalid address");
 
         balances[owner] -= 1;
         balances[_to] += 1;
         _owners[_tokenId] = _to;
-
-        emit Transfer(owner, _to, _tokenId);
     }
 
     function currentTokenID() external view override returns (uint256) {
@@ -209,5 +230,17 @@ contract Wildcard is IWildcard {
         enumValues[0] = WildcardType.DayBefore;
         enumValues[1] = WildcardType.doubleSpending;
         return enumValues;
+    }
+
+    function getApproved(uint256 tokenId) public view returns (address) {
+        require(
+            _exists(tokenId),
+            "ERC721: approved query for nonexistent token"
+        );
+        return allowed[tokenId];
+    }
+
+    function _exists(uint256 tokenId) internal view returns (bool) {
+        return _owners[tokenId] != address(0);
     }
 }

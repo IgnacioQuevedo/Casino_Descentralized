@@ -180,13 +180,6 @@ describe('Wildcard', function () {
         ).to.be.revertedWith('Invalid address');
       });
 
-      it('Should revert if transferring from non-owner', async function () {
-        await wildcard.connect(bettingContract).mint(addr1.address, 100, 0);
-        await expect(
-          wildcard.connect(addr2).transfer(addr1.address, 1)
-        ).to.be.revertedWith('Caller is not the owner');
-      });
-
       it('Should revert if transferring to address zero', async function () {
         await wildcard.connect(bettingContract).mint(addr1.address, 100, 0);
         await expect(
@@ -197,7 +190,7 @@ describe('Wildcard', function () {
       it('Should revert if approving invalid token ID', async function () {
         await expect(
           wildcard.connect(addr1).approve(addr2.address, 2)
-        ).to.be.revertedWith('Invalid token ID');
+        ).to.be.revertedWith('Invalid_tokenId');
       });
 
       it('Should revert if burning by non-betting contract', async function () {
@@ -269,7 +262,7 @@ describe('Wildcard', function () {
   describe('safeTransfer', function () {
     let tokenOwner, tokenReceiver, nonOwner;
     const tokenId = 1;
-    const invalidTokenId = 999; // Ensure this is an invalid ID
+    const invalidTokenId = 999;
     const zeroAddress = ethers.constants.AddressZero;
 
     beforeEach(async function () {
@@ -341,6 +334,191 @@ describe('Wildcard', function () {
           .connect(tokenOwner)
           .safeTransfer(nonReceiverContract.address, tokenId);
 
+        assert.fail('Transfer should have reverted');
+      } catch (err) {
+        const revertWithoutReason = err.message.includes(
+          'Transaction reverted without a reason string'
+        );
+        const callError = err.message.includes(
+          'The transaction has been reverted to the initial state'
+        );
+        expect(revertWithoutReason || callError).to.be.true;
+      }
+    });
+  });
+
+  describe('safeTransferFrom', function () {
+    let tokenOwner,
+      tokenReceiver,
+      approvedSpender,
+      operator,
+      unauthorizedSpender;
+    const tokenId = 1;
+    const invalidTokenId = 999;
+    const zeroAddress = ethers.constants.AddressZero;
+
+    let wildcardTypeDayBefore, wildcardTypeDoubleSpending;
+    before(async function () {
+      const wildcardTypes = await wildcard.getWildcardTypes();
+
+      wildcardTypeDayBefore = wildcardTypes[0];
+      wildcardTypeDoubleSpending = wildcardTypes[1];
+    });
+    beforeEach(async function () {
+      [
+        tokenOwner,
+        tokenReceiver,
+        approvedSpender,
+        operator,
+        unauthorizedSpender,
+      ] = await ethers.getSigners();
+      await wildcard.connect(bettingContract).mint(tokenOwner.address, 100, 0);
+      await wildcard
+        .connect(tokenOwner)
+        .approve(approvedSpender.address, tokenId);
+    });
+
+    it('Should transfer token when called by owner', async function () {
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .safeTransferFrom(tokenOwner.address, tokenReceiver.address, tokenId)
+      )
+        .to.emit(wildcard, 'Transfer')
+        .withArgs(tokenOwner.address, tokenReceiver.address, tokenId);
+      expect(await wildcard.ownerOf(tokenId)).to.equal(tokenReceiver.address);
+    });
+
+    it('Should transfer token when called by approved address', async function () {
+      await wildcard
+        .connect(tokenOwner)
+        .approve(approvedSpender.address, tokenId);
+
+      await expect(
+        wildcard
+          .connect(approvedSpender)
+          .safeTransferFrom(tokenOwner.address, tokenReceiver.address, tokenId)
+      )
+        .to.emit(wildcard, 'Transfer')
+        .withArgs(tokenOwner.address, tokenReceiver.address, tokenId);
+      expect(await wildcard.ownerOf(tokenId)).to.equal(tokenReceiver.address);
+
+      // Verify that the approval is cleared
+      expect(await wildcard.getApproved(tokenId)).to.equal(
+        ethers.constants.AddressZero
+      );
+    });
+
+    it('Should transfer token when called by operator', async function () {
+      await wildcard
+        .connect(tokenOwner)
+        .setApprovalForAll(operator.address, true);
+
+      await expect(
+        wildcard
+          .connect(operator)
+          .safeTransferFrom(tokenOwner.address, tokenReceiver.address, tokenId)
+      )
+        .to.emit(wildcard, 'Transfer')
+        .withArgs(tokenOwner.address, tokenReceiver.address, tokenId);
+      expect(await wildcard.ownerOf(tokenId)).to.equal(tokenReceiver.address);
+    });
+
+    it('Should transfer token to an ERC721Receiver contract', async function () {
+      const ERC721Receiver = await ethers.getContractFactory('ERC721Receiver');
+      const receiverContract = await ERC721Receiver.deploy();
+
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .safeTransferFrom(
+            tokenOwner.address,
+            receiverContract.address,
+            tokenId
+          )
+      )
+        .to.emit(wildcard, 'Transfer')
+        .withArgs(tokenOwner.address, receiverContract.address, tokenId);
+      expect(await wildcard.ownerOf(tokenId)).to.equal(
+        receiverContract.address
+      );
+    });
+
+    it('Should revert if token ID is invalid', async function () {
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .safeTransferFrom(
+            tokenOwner.address,
+            tokenReceiver.address,
+            invalidTokenId
+          )
+      ).to.be.revertedWith('Invalid_tokenId');
+    });
+
+    it('Should revert if transferring to the zero address', async function () {
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .safeTransferFrom(tokenOwner.address, zeroAddress, tokenId)
+      ).to.be.revertedWith('Invalid_address');
+    });
+
+    it('Should revert if caller is not owner nor approved', async function () {
+      await expect(
+        wildcard
+          .connect(unauthorizedSpender)
+          .safeTransferFrom(tokenOwner.address, tokenReceiver.address, tokenId)
+      ).to.be.revertedWith('Not_authorized');
+    });
+
+    it('Should revert if _from is not the owner', async function () {
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .safeTransferFrom(
+            unauthorizedSpender.address,
+            tokenReceiver.address,
+            tokenId
+          ) // Incorrect _from
+      ).to.be.revertedWith('Not_the_owner');
+    });
+
+    it('Should revert if transferring to a contract that does not implement IERC721Receiver', async function () {
+      // Define bytecode and ABI for a simple contract NOT implementing IERC721TokenReceiver
+      const nonReceiverBytecode =
+        '0x6080604052348015600f57600080fd5b5060358061001e6000396000f3fe6080604052600080fdfea2646970667358221220bb966b938954533d1a5787fa6950d44431a0d472f4f01c61f6bb0652e40b806064736f6c63430008120033';
+      const nonReceiverABI = [];
+
+      // Deploy the non-receiver contract directly using ethers.js
+      const factory = new ethers.ContractFactory(
+        nonReceiverABI,
+        nonReceiverBytecode,
+        tokenOwner
+      );
+      const nonReceiverContract = await factory.deploy();
+      await nonReceiverContract.deployed();
+
+      // Expect the transfer to revert
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .safeTransferFrom(
+            tokenOwner.address,
+            nonReceiverContract.address,
+            tokenId
+          )
+      ).to.be.reverted;
+
+      // Optional: Check for specific revert reasons (if your contract provides them)
+      try {
+        await wildcard
+          .connect(tokenOwner)
+          .safeTransferFrom(
+            tokenOwner.address,
+            nonReceiverContract.address,
+            tokenId
+          );
         assert.fail('Transfer should have reverted');
       } catch (err) {
         const revertWithoutReason = err.message.includes(
