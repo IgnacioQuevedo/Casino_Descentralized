@@ -73,6 +73,13 @@ describe("OwnersContract Tests", function () {
     
             expect(await ownersContract.ownersCount()).to.be.equal(2);
         });
+
+        it("Should not add an existing owner", async function () {
+    
+            await expect(ownersContract.addOwner(owner.address)).to.be.revertedWith("Already_an_owner");
+        });
+    
+    
     
        
     });
