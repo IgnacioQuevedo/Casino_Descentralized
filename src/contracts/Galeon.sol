@@ -148,12 +148,4 @@ contract Galeon is IGaleon {
         payable(owner).transfer(feeAmount);
         return feeAmount;
     }
-
-    function setAllowance(
-        address _owner,
-        address _spender,
-        uint256 _amount
-    ) external {
-        allowance[_owner][_spender] = _amount;
-    }
 }

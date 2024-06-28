@@ -67,38 +67,50 @@ describe("Galeon Tests", function () {
     });
 
     describe("Allowance Validations", function () {
+        beforeEach(async function () {
+            await galeonContract.setMintPrice(1);
+            await galeonContract.mint(100, { value: 100 });
+        });
+
         it("Allowance of an account should be set and get", async function () {
-            const amountAllowedToSpent = 1000;
-            await galeonContract.setAllowance(owner.address, addr1.address, 1000);
+            const amountAllowedToSpend = 50;
+            await galeonContract.approve(addr1.address, amountAllowedToSpend);
 
             const allowanceObtained = await galeonContract.allowance(owner.address, addr1.address);
-            expect(allowanceObtained).to.be.equals(amountAllowedToSpent);
+            expect(allowanceObtained).to.be.equals(amountAllowedToSpend);
         });
 
         it("Allowance should be revoked", async function () {
-            await galeonContract.setAllowance(owner.address, addr1.address, 1000);
-            await galeonContract.setAllowance(owner.address, addr1.address, 0);
+            await galeonContract.approve(addr1.address, 50);
+            await galeonContract.approve(addr1.address, 0);
 
             const allowanceObtained = await galeonContract.allowance(owner.address, addr1.address);
             expect(allowanceObtained).to.be.equals(0);
         });
 
-        it("Transfer approved allowance", async function () {
-            await galeonContract.setMintPrice(1);
-            await galeonContract.mint(100, { value: 100 });
-            await galeonContract.setAllowance(owner.address, addr1.address, 50);
-            await galeonContract.connect(addr1).transferFrom(owner.address, addr1.address, 50);
+        it("Should emit Approval event on successful approval", async function () {
+            await expect(galeonContract.approve(addr1.address, 50))
+                .to.emit(galeonContract, "Approval")
+                .withArgs(owner.address, addr1.address, 50);
+        });
 
-            expect(await galeonContract.balanceOf(owner.address)).to.equal(50);
-            expect(await galeonContract.balanceOf(addr1.address)).to.equal(50);
+        it("Should revert if spender is address zero", async function () {
+            await expect(galeonContract.approve(ethers.constants.AddressZero, 50)).to.be.revertedWith("Invalid_address");
+        });
+
+        it("Should allow setting allowance to zero", async function () {
+            await galeonContract.approve(addr1.address, 50);
+            await galeonContract.approve(addr1.address, 0);
+            const allowanceObtained = await galeonContract.allowance(owner.address, addr1.address);
+            expect(allowanceObtained).to.be.equals(0);
         });
     });
 
     describe("Mint Validations", function () {
         beforeEach(async function () {
-            await galeonContract.setMintPrice(1); 
+            await galeonContract.setMintPrice(1);
         });
-    
+
         it("Should mint tokens successfully when value sent is equal to the total cost", async function () {
             await galeonContract.mint(100, { value: 100 });
             expect(await galeonContract.totalSupply()).to.equal(100);
@@ -123,9 +135,8 @@ describe("Galeon Tests", function () {
             await expect(galeonContract.mint(0, { value: 0 })).to.be.revertedWith("Invalid_amount");
         });
 
-    
+
     });
-    
 
     describe("MintPrice Validations", function () {
         it("Mint price should be get", async function () {
@@ -289,7 +300,7 @@ describe("Galeon Tests", function () {
         beforeEach(async function () {
             await galeonContract.setMintPrice(1);
             await galeonContract.mint(100, { value: 100 });
-            await galeonContract.approve(addr1.address, 50); 
+            await galeonContract.approve(addr1.address, 50);
         });
 
         it("Should transfer tokens from one account to another", async function () {
@@ -347,14 +358,14 @@ describe("Galeon Tests", function () {
         });
 
     });
-    
+
 
     describe("Approve Validations", function () {
         beforeEach(async function () {
             await galeonContract.setMintPrice(1);
             await galeonContract.mint(100, { value: 100 });
         });
-    
+
         it("Should approve an address to spend tokens", async function () {
             await galeonContract.approve(addr1.address, 50);
             const allowance = await galeonContract.allowance(owner.address, addr1.address);
@@ -390,10 +401,10 @@ describe("Galeon Tests", function () {
             const allowance = await galeonContract.allowance(owner.address, addr1.address);
             expect(allowance).to.equal(0);
         });
-    
-    
+
+
     });
-    
+
 
 
 });
