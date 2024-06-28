@@ -3,6 +3,9 @@ const { expect } = require("chai");
 
 describe("OwnersContract Tests", function () {
 
+
+
+
     describe("OwnersContract Deployment", function () {
 
         it("Deploying OwnersContract", async function () {
@@ -26,7 +29,17 @@ describe("OwnersContract Tests", function () {
 
     });
 
+    describe("OwnersCount Validations", async function () {
 
+        it("Owners count should be get", async function () {
+            const [bettingContract, galeonContract] = await ethers.getSigners();
+
+            const OwnersContract = await ethers.getContractFactory("OwnersContract");
+            const ownersContract = await OwnersContract.deploy(bettingContract.address, galeonContract.address);
+
+            expect(await ownersContract.ownersCount()).to.be.equal(1);
+        });
+    });
 });
 
 
