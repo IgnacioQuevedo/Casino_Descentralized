@@ -75,8 +75,14 @@ describe("OwnersContract Tests", function () {
         });
 
         it("Should not add an existing owner", async function () {
-    
+
             await expect(ownersContract.addOwner(owner.address)).to.be.revertedWith("Already_an_owner");
+        });
+
+        it("Non-owner should not be able to add an owner", async function () {
+            const [, , , , newOwner] = await ethers.getSigners();
+    
+            await expect(ownersContract.connect(nonOwner).addOwner(newOwner.address)).to.be.revertedWith("Not_an_owner");
         });
     
     
