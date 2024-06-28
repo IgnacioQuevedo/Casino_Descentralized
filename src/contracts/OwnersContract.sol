@@ -29,12 +29,7 @@ contract OwnersContract is IOwnersContract {
         return ownerMetadata[_owner];
     }
 
-    /// @notice Agrega un nuevo owner al protocolo
-    /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
-    /// @dev Revertir si _owner ya es un owner, con "Already_an_owner"
-    /// @dev Agregue la direccion del nuevo owner en las dos listas dispuestas en el state del contrato
     /// @dev Actualizar los saldos de Galeones y ETH a retirar de todos los owners antes de agregar al owner
-    /// @param _owner La dirección del nuevo owner
     function addOwner(address _owner) external {
 
         require(isOwner[msg.sender], "Not_an_owner");
@@ -48,14 +43,28 @@ contract OwnersContract is IOwnersContract {
         ownerMetadata[_owner] = ownerMetada;
         ownersList[ownersCount] = _owner;
     }
+
     /// @notice Permite elimina un owner del protocolo
-    /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
-    /// @dev Revertir si _owner no es un owner, con "Not_an_owner"
     /// @dev Si _owner tiene saldo de Galeones o ETH pendientes de retiro, solo marque al owner como no owner
     /// @dev Si _owner no tiene saldo de Galeones o ETH pendientes de retiro, elimine al owner de las dos listas dispuestas en el state del contrato
     /// @dev Actualizar los saldos de Galeones y ETH a retirar de todos los owners antes de eliminar al owner
     /// @param _owner La dirección del owner a eliminar
-    function removeOwner(address _owner) external {}
+    function removeOwner(address _owner) external {
+
+        require(isOwner[msg.sender], "Not_an_owner");
+        require(isOwner[_owner], "Already_an_owner");
+
+
+        //Need to implement the logic to update the balances of all the owners
+
+        isOwner[_owner] = false;
+        ownersCount -= 1;
+
+        if(ownerMetadata[_owner].galeonsToClaim == 0 && ownerMetadata[_owner].ethToClaim == 0){
+            delete ownersList[ownerMetadata[_owner].ownerIndex];
+            delete ownerMetadata[_owner];
+        }
+    }
     /// @notice Establece el address del contrato de apuestas
     /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
     /// @dev Revertir si la dirección _bettingContract es cero, con "Invalid_address"

@@ -62,7 +62,7 @@ describe("OwnersContract Tests", function () {
         it("Should add a new owner", async function () {
 
             await ownersContract.addOwner(nonOwner.address);
-    
+
             expect(await ownersContract.isOwner(nonOwner.address)).to.be.true;
 
             const ownerData = await ownersContract.getOwner(nonOwner.address);
@@ -70,7 +70,7 @@ describe("OwnersContract Tests", function () {
             expect(ownerData.ownerIndex).to.be.equal(1); // because it's the second owner (First is the creator)
             expect(ownerData.galeonsToClaim).to.be.equal(0);
             expect(ownerData.ethToClaim).to.be.equal(0);
-    
+
             expect(await ownersContract.ownersCount()).to.be.equal(2);
         });
 
@@ -81,14 +81,21 @@ describe("OwnersContract Tests", function () {
 
         it("Non-owner should not be able to add an owner", async function () {
             const [, , , , newOwner] = await ethers.getSigners();
-    
+
             await expect(ownersContract.connect(nonOwner).addOwner(newOwner.address)).to.be.revertedWith("Not_an_owner");
         });
-    
-    
-    
-       
+
+
+        //Missing update balance tests
+
     });
-    
-    
+
+    describe("RemoveOwner Validations", function () {
+        it("Should revert if non-owner tries to remove an owner", async function () {
+            const [, , , , newOwner] = await ethers.getSigners();
+            await expect(ownersContract.connect(nonOwner).removeOwner(newOwner.address)).to.be.revertedWith("Not_an_owner");
+        });
+   
+    });
 });
+
