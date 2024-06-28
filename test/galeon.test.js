@@ -287,6 +287,11 @@ describe("Galeon Tests", function () {
                 .to.be.revertedWith("Invalid_address");
         });
 
+        it("Should revert if _to address is the same as _from", async function () {
+            await expect(galeonContract.connect(addr1).transferFrom(owner.address, owner.address, 50))
+                .to.be.revertedWith("Invalid_recipient");
+        });
+
     });
     
 
