@@ -46,4 +46,16 @@ describe("OwnersContract Tests", function () {
             expect(await ownersContract.isOwner(nonOwner.address)).to.be.false;
         });
     });
+
+    describe("GetOwner Validations", function () {
+        it("GetOwner should return owner meta data", async function () {
+            const ownerData = await ownersContract.getOwner(owner.address);
+            
+            expect(ownerData.isOwner).to.be.true;
+            expect(ownerData.ownerIndex).to.be.equal(0);
+            expect(ownerData.galeonsToClaim).to.be.equal(0);
+            expect(ownerData.ethToClaim).to.be.equal(0);
+        });
+    });
+    
 });
