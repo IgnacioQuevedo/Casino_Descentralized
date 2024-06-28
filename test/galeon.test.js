@@ -302,6 +302,11 @@ describe("Galeon Tests", function () {
                 .to.be.revertedWith("Insufficient_balance");
         });
 
+        it("Should revert if allowance is insufficient", async function () {
+            await expect(galeonContract.connect(addr1).transferFrom(owner.address, addr2.address, 60))
+                .to.be.revertedWith("Insufficient_allowance");
+        });
+
     });
     
 
