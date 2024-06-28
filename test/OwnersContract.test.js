@@ -2,44 +2,46 @@ const { ethers } = require("hardhat");
 const { expect } = require("chai");
 
 describe("OwnersContract Tests", function () {
+    let ownersContract;
+    let owner;
+    let bettingContract;
+    let galeonContract;
+    let nonOwner;
 
-
-
+    beforeEach(async function () {
+        [owner, bettingContract, galeonContract, nonOwner] = await ethers.getSigners();
+        const OwnersContract = await ethers.getContractFactory("OwnersContract");
+        ownersContract = await OwnersContract.deploy(bettingContract.address, galeonContract.address);
+        await ownersContract.deployed();
+    });
 
     describe("OwnersContract Deployment", function () {
-
         it("Deploying OwnersContract", async function () {
-
-            const [bettingContract, galeonContract] = await ethers.getSigners();
-
             const OwnersContract = await ethers.getContractFactory("OwnersContract");
             const ownersContract = await OwnersContract.deploy(bettingContract.address, galeonContract.address);
+            await ownersContract.deployed();
             expect(ownersContract.address).to.not.be.undefined;
         });
 
         it("Given incorrect values, OwnersContract should not deploy", async function () {
             const OwnersContract = await ethers.getContractFactory("OwnersContract");
 
-            [bettingContract, galeonContract] = await ethers.getSigners();
-
             await expect(OwnersContract.deploy(ethers.constants.AddressZero, galeonContract.address)).to.be.revertedWith("Invalid_betting_address");
             await expect(OwnersContract.deploy(bettingContract.address, ethers.constants.AddressZero)).to.be.revertedWith("Invalid_galeon_address");
-
         });
-
     });
 
-    describe("OwnersCount Validations", async function () {
-
-        it("Owners count should be get", async function () {
-            const [bettingContract, galeonContract] = await ethers.getSigners();
-
-            const OwnersContract = await ethers.getContractFactory("OwnersContract");
-            const ownersContract = await OwnersContract.deploy(bettingContract.address, galeonContract.address);
-
+    describe("OwnersCount Validations", function () {
+        it("Owners count should be get and set", async function () {
             expect(await ownersContract.ownersCount()).to.be.equal(1);
         });
     });
+
+    describe("IsOwner Validations", function () {
+        it("IsOwner should be true for the creator", async function () {
+            expect(await ownersContract.isOwner(owner.address)).to.be.true;
+        });
+
+  
+    });
 });
-
-
