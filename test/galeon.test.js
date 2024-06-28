@@ -4,27 +4,27 @@ const { expect } = require("chai");
 describe("Galeon Tests", function () {
     const _name = "Galeon";
     const _symbol = "GAL";
-    let _ownersContract;
     let galeonContract;
     let owner, addr1, addr2, nonOwner;
 
     beforeEach(async function () {
         [owner, addr1, addr2, nonOwner] = await ethers.getSigners();
-        _ownersContract = owner;
-        galeonContract = await ethers.deployContract("Galeon", [_name, _symbol, _ownersContract.address]);
+        const Galeon = await ethers.getContractFactory("Galeon");
+        galeonContract = await Galeon.deploy(_name, _symbol);
+        await galeonContract.deployed();
     });
 
     describe("Galeon Deployment", function () {
         it("Given correct values, Galeon should deploy", async function () {
             expect(await galeonContract.name()).to.equal(_name);
             expect(await galeonContract.symbol()).to.equal(_symbol);
-            expect(await galeonContract.owner()).to.equal(_ownersContract.address);
+            expect(await galeonContract.owner()).to.equal(owner.address);
         });
 
         it("Given incorrect values, Galeon should not deploy", async function () {
-            await expect(ethers.deployContract("Galeon", ["", _symbol, _ownersContract.address], {})).to.be.revertedWith("Token name must not be empty");
-            await expect(ethers.deployContract("Galeon", [_name, "G", _ownersContract.address], {})).to.be.revertedWith("Token Symbol must be greater than 2 characters");
-            await expect(ethers.deployContract("Galeon", [_name, _symbol, "0x0000000000000000000000000000000000000000"], {})).to.be.revertedWith("Address of owner contract must be correct");
+            const Galeon = await ethers.getContractFactory("Galeon");
+            await expect(Galeon.deploy("", _symbol)).to.be.revertedWith("Token name must not be empty");
+            await expect(Galeon.deploy(_name, "G")).to.be.revertedWith("Token Symbol must be greater than 2 characters");
         });
     });
 
@@ -95,7 +95,6 @@ describe("Galeon Tests", function () {
         });
     });
 
-
     describe("Redeem Validations", function () {
         beforeEach(async function () {
             await galeonContract.setMintPrice(1);
@@ -105,23 +104,20 @@ describe("Galeon Tests", function () {
 
         it("Should redeem tokens for ether", async function () {
             const initialBalance = await ethers.provider.getBalance(owner.address);
-
-            await galeonContract.redeem(50);
-
+            const tx = await galeonContract.redeem(50);
+            const receipt = await tx.wait();
+            const gasUsed = receipt.gasUsed.mul(receipt.effectiveGasPrice);
             const finalBalance = await ethers.provider.getBalance(owner.address);
-            expect(finalBalance).to.be.above(initialBalance);
+            expect(finalBalance).to.be.above(initialBalance.sub(gasUsed));
         });
 
         it("Should fail if amount to redeem is zero and balance is zero", async function () {
-            await expect(
-                galeonContract.connect(addr1).redeem(0)
-            ).to.be.revertedWith("Zero_balance");
+            await expect(galeonContract.connect(addr1).redeem(0)).to.be.revertedWith("Zero_balance");
         });
 
         it("Should fail if balance is insufficient", async function () {
-            await expect(
-                galeonContract.connect(addr1).redeem(1)
-            ).to.be.revertedWith("Insufficient_balance");
+            await galeonContract.connect(addr1).mint(50, { value: 50 });
+            await expect(galeonContract.connect(addr1).redeem(100)).to.be.revertedWith("Insufficient_balance");
         });
     });
 
@@ -134,7 +130,8 @@ describe("Galeon Tests", function () {
         });
 
         it("Should allow owner to withdraw fees", async function () {
-            await galeonContract.withdrawFeeAmount();
+            const tx = await galeonContract.withdrawFeeAmount();
+            await tx.wait();
             const feeAmount = await galeonContract.withrawFeesAmount();
             expect(feeAmount).to.equal(0);
         });
@@ -172,7 +169,6 @@ describe("Galeon Tests", function () {
         });
     });
 
-       
     describe("Transfer Validations", function () {
         beforeEach(async function () {
             await galeonContract.setMintPrice(1);
@@ -181,34 +177,24 @@ describe("Galeon Tests", function () {
 
         it("Should transfer tokens between accounts", async function () {
             await galeonContract.transfer(addr1.address, 50);
-
             expect(await galeonContract.balanceOf(owner.address)).to.equal(50);
             expect(await galeonContract.balanceOf(addr1.address)).to.equal(50);
         });
 
         it("Should fail if sender does not have enough balance", async function () {
-            await expect(
-                galeonContract.connect(addr1).transfer(owner.address, 1)
-            ).to.be.revertedWith("Insufficient_balance");
+            await expect(galeonContract.connect(addr1).transfer(owner.address, 1)).to.be.revertedWith("Insufficient_balance");
         });
 
         it("Should fail if recipient is the zero address", async function () {
-            await expect(
-                galeonContract.transfer(ethers.constants.AddressZero, 50)
-            ).to.be.revertedWith("Invalid_address");
+            await expect(galeonContract.transfer(ethers.constants.AddressZero, 50)).to.be.revertedWith("Invalid_address");
         });
 
         it("Should fail if value is zero", async function () {
-            await expect(
-                galeonContract.transfer(addr1.address, 0)
-            ).to.be.revertedWith("Invalid_value");
+            await expect(galeonContract.transfer(addr1.address, 0)).to.be.revertedWith("Invalid_value");
         });
 
         it("Should fail if sender is sending tokens to themselves", async function () {
-            await expect(
-                galeonContract.transfer(owner.address, 50)
-            ).to.be.revertedWith("Invalid_recipient");
+            await expect(galeonContract.transfer(owner.address, 50)).to.be.revertedWith("Invalid_recipient");
         });
     });
-
 });
