@@ -74,6 +74,14 @@ describe("Galeon Tests", function () {
             const allowanceObtained = await galeonContract.allowance(owner.address, addr1.address);
             expect(allowanceObtained).to.be.equals(amountAllowedToSpent);
         });
+        
+        it("Allowance should be revoked", async function () {
+            await galeonContract.setAllowance(owner.address, addr1.address, 1000);
+            await galeonContract.setAllowance(owner.address, addr1.address, 0);
+
+            const allowanceObtained = await galeonContract.allowance(owner.address, addr1.address);
+            expect(allowanceObtained).to.be.equals(0);
+        });
     });
 
     describe("MintPrice Validations", function () {
