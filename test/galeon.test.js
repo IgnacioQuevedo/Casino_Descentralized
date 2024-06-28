@@ -158,6 +158,20 @@ describe("Galeon Tests", function () {
         it("Should fail if there are no fees to withdraw", async function () {
             await expect(galeonContract.withdrawFeeAmount()).to.be.revertedWith("No_fees_to_withdraw");
         });
+
+        it("Should accumulate fees and allow withdrawal", async function () {
+            await galeonContract.connect(owner).mint(100, { value: 100 });
+            await galeonContract.redeem(100);
+            const feeAmountBefore = await galeonContract.withrawFeesAmount();
+            expect(feeAmountBefore).to.be.above(0);
+
+            const initialOwnerBalance = await ethers.provider.getBalance(owner.address);
+            const tx = await galeonContract.withdrawFeeAmount();
+            const receipt = await tx.wait();
+            const gasUsed = receipt.gasUsed.mul(receipt.effectiveGasPrice);
+            const finalOwnerBalance = await ethers.provider.getBalance(owner.address);
+            expect(finalOwnerBalance).to.be.above(initialOwnerBalance.sub(gasUsed));
+        });
     });
 
     describe("WithrawFee Validations", function () {
