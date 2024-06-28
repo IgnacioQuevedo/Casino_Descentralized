@@ -111,6 +111,18 @@ describe("Galeon Tests", function () {
             expect(finalBalance).to.be.above(initialBalance.sub(gasUsed));
         });
 
+        it("Should redeem all tokens when amount is zero", async function () {
+            const initialBalance = await ethers.provider.getBalance(owner.address);
+            const tx = await galeonContract.redeem(0);
+            const receipt = await tx.wait();
+            const gasUsed = receipt.gasUsed.mul(receipt.effectiveGasPrice);
+            const finalBalance = await ethers.provider.getBalance(owner.address);
+            
+            expect(await galeonContract.balanceOf(owner.address)).to.equal(0);
+    
+            expect(finalBalance).to.be.above(initialBalance.sub(gasUsed));
+        });
+
         it("Should fail if amount to redeem is zero and balance is zero", async function () {
             await expect(galeonContract.connect(addr1).redeem(0)).to.be.revertedWith("Zero_balance");
         });
