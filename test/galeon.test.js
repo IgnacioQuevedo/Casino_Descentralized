@@ -131,6 +131,11 @@ describe("Galeon Tests", function () {
             await galeonContract.connect(addr1).mint(50, { value: 50 });
             await expect(galeonContract.connect(addr1).redeem(100)).to.be.revertedWith("Insufficient_balance");
         });
+        it("Should emit Transfer event on redeem", async function () {
+            await expect(galeonContract.redeem(50))
+                .to.emit(galeonContract, 'Transfer')
+                .withArgs(owner.address, ethers.constants.AddressZero, 50);
+        });
     });
 
     describe("withdrawFeeAmount", function () {
