@@ -265,6 +265,12 @@ describe("Galeon Tests", function () {
             expect(await galeonContract.balanceOf(addr2.address)).to.equal(50);
         });
 
+        it("Should decrease the allowance after transfer", async function () {
+            await galeonContract.connect(addr1).transferFrom(owner.address, addr2.address, 50);
+            const allowance = await galeonContract.allowance(owner.address, addr1.address);
+            expect(allowance).to.equal(0);
+        });
+
     });
     
 
