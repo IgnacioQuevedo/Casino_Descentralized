@@ -252,6 +252,24 @@ describe("Galeon Tests", function () {
         });
     });
 
+    describe("TransferFrom Validations", function () {
+        beforeEach(async function () {
+            await galeonContract.setMintPrice(1);
+            await galeonContract.mint(100, { value: 100 });
+            await galeonContract.approve(addr1.address, 50); 
+        });
+
+        it("Should transfer tokens from one account to another", async function () {
+            await galeonContract.connect(addr1).transferFrom(owner.address, addr2.address, 50);
+            expect(await galeonContract.balanceOf(owner.address)).to.equal(50);
+            expect(await galeonContract.balanceOf(addr2.address)).to.equal(50);
+        });
+
+    });
+    
+
+    
+
     describe("Approve Validations", function () {
         beforeEach(async function () {
             await galeonContract.setMintPrice(1);
@@ -283,7 +301,7 @@ describe("Galeon Tests", function () {
         });
 
         it("Should revert if value exceeds sender's balance", async function () {
-            await expect(galeonContract.aperove(addr1.address, 200))
+            await expect(galeonContract.approve(addr1.address, 200))
                 .to.be.revertedWith("Insufficient_balance");
         });
 
