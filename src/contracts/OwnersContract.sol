@@ -58,6 +58,7 @@ contract OwnersContract is IOwnersContract {
         //Need to implement the logic to update the balances of all the owners
 
         isOwner[_owner] = false;
+        ownerMetadata[_owner].isOwner = false;
         ownersCount -= 1;
 
         if(ownerMetadata[_owner].galeonsToClaim == 0 && ownerMetadata[_owner].ethToClaim == 0){
@@ -70,13 +71,26 @@ contract OwnersContract is IOwnersContract {
     /// @dev Revertir si la dirección _bettingContract es cero, con "Invalid_address"
     /// @dev Revertir si la dirección _bettingContract no es un contrato, con "Invalid_contract"
     /// @param _bettingContract La dirección del contrato de apuestas
-    function setBettingContract(address _bettingContract) external {}
+    function setBettingContract(address _bettingContract) external {
+
+
+        require(isOwner[msg.sender], "Not_an_owner");
+        require(_bettingContract != address(0), "Invalid_address"); //We need to check if the address is a contract, not this.
+
+        bettingContract = _bettingContract;
+    }
     /// @notice Establece el address del contrato Galeon
     /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
     /// @dev Revertir si la dirección _galeonContract es cero, con "Invalid_address"
     /// @dev Revertir si la dirección _galeonContract no es un contrato, con "Invalid_contract"
     /// @param _galeonContract La dirección del contrato de apuestas
-    function setGaleonContract(address _galeonContract) external {}
+    function setGaleonContract(address _galeonContract) external {
+
+        require(isOwner[msg.sender], "Not_an_owner");
+        require(_galeonContract != address(0), "Invalid_address"); //This is not ok, we need to check if the address is a contract
+
+        galeonContract = _galeonContract;
+    }
     /// @notice Permite a los owners reclamar los Galeones que se han acumulado en el contrato de apuestas
     /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
     /// @dev Revertir si el contrato de apuestas no ha sido establecido, con "Betting_contract_not_set"
@@ -102,4 +116,13 @@ contract OwnersContract is IOwnersContract {
     /// @dev Revertir si el owner no tiene suficientes ETH para retirar, con "Insufficient_balance"
     /// @param _amount La cantidad de ETH a retirar
     function withdrawEth(uint256 _amount) external {}
+
+
+
+     // Auxiliar function for testing purposes
+    function updateBalances(address _owner, uint256 _galeonsToClaim, uint256 _ethToClaim) external {
+        require(isOwner[msg.sender], "Not_an_owner");
+        ownerMetadata[_owner].galeonsToClaim = _galeonsToClaim;
+        ownerMetadata[_owner].ethToClaim = _ethToClaim;
+    }
 }

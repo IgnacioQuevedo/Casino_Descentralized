@@ -118,6 +118,24 @@ describe("OwnersContract Tests", function () {
             const removedOwnerAddress = await ownersContract.ownersList(1);
             expect(removedOwnerAddress).to.be.equal(ethers.constants.AddressZero);
         });
+
+        it("Should mark an owner as non-owner but keep balances if they have balances", async function () {
+            const [, , , , newOwner] = await ethers.getSigners();
+            await ownersContract.connect(owner).addOwner(newOwner.address);
+
+            await ownersContract.updateBalances(newOwner.address, 100, 200);
+            
+            await ownersContract.removeOwner(newOwner.address);
+            let ownerData = await ownersContract.getOwner(newOwner.address);
+            expect(await ownersContract.isOwner(newOwner.address)).to.be.false;
+            expect(await ownersContract.ownersCount()).to.be.equal(1);
+
+            // Check that owner metadata is not deleted
+            ownerData = await ownersContract.getOwner(newOwner.address);
+            expect(ownerData.isOwner).to.be.false;
+            expect(ownerData.galeonsToClaim).to.be.equal(100);
+            expect(ownerData.ethToClaim).to.be.equal(200);
+        });
    
     });
 });
