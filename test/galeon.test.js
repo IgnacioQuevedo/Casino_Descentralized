@@ -119,6 +119,10 @@ describe("Galeon Tests", function () {
             await expect(galeonContract.mint(100, { value: 50 })).to.be.revertedWith("Insufficient_value");
         });
 
+        it("Should revert if minting amount is zero", async function () {
+            await expect(galeonContract.mint(0, { value: 0 })).to.be.revertedWith("Invalid_amount");
+        });
+
     
     });
     

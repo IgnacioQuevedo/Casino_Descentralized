@@ -55,6 +55,7 @@ contract Galeon is IGaleon {
 
     function mint(uint256 _amount) external payable {
         require(mintPrice > 0, "Invalid_mint_price");
+        require(_amount > 0, "Invalid_amount");
 
         uint256 totalCost = mintPrice * _amount;
         require(msg.value >= totalCost, "Insufficient_value");
