@@ -291,6 +291,11 @@ describe("Galeon Tests", function () {
             await expect(galeonContract.connect(addr1).transferFrom(owner.address, owner.address, 50))
                 .to.be.revertedWith("Invalid_recipient");
         });
+        
+        it("Should revert if value is zero", async function () {
+            await expect(galeonContract.connect(addr1).transferFrom(owner.address, addr2.address, 0))
+                .to.be.revertedWith("Invalid_value");
+        });
 
     });
     
