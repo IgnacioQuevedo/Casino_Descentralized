@@ -276,6 +276,11 @@ describe("Galeon Tests", function () {
                 .to.emit(galeonContract, "Approval")
                 .withArgs(owner.address, addr1.address, 50);
         });
+
+        it("Should revert if spender is the zero address", async function () {
+            await expect(galeonContract.approve(ethers.constants.AddressZero, 50))
+                .to.be.revertedWith("Invalid_address");
+        });
     
     
     });
