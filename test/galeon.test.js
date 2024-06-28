@@ -104,6 +104,14 @@ describe("Galeon Tests", function () {
             expect(await galeonContract.totalSupply()).to.equal(100);
             expect(await galeonContract.balanceOf(owner.address)).to.equal(100);
         });
+
+        it("Should emit Transfer event on successful mint", async function () {
+            await expect(galeonContract.mint(100, { value: 100 }))
+                .to.emit(galeonContract, "Transfer")
+                .withArgs(ethers.constants.AddressZero, owner.address, 100);
+        });
+
+    
     });
     
 
