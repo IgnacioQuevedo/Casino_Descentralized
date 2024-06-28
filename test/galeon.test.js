@@ -251,4 +251,21 @@ describe("Galeon Tests", function () {
             expect(await galeonContract.balanceOf(addr2.address)).to.equal(50);
         });
     });
+
+    describe("Approve Validations", function () {
+        beforeEach(async function () {
+            await galeonContract.setMintPrice(1);
+            await galeonContract.mint(100, { value: 100 });
+        });
+    
+        it("Should approve an address to spend tokens", async function () {
+            await galeonContract.approve(addr1.address, 50);
+            const allowance = await galeonContract.allowance(owner.address, addr1.address);
+            expect(allowance).to.equal(50);
+        });
+    
+    });
+    
+
+
 });
