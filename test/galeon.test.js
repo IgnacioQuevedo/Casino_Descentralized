@@ -111,6 +111,10 @@ describe("Galeon Tests", function () {
                 .withArgs(ethers.constants.AddressZero, owner.address, 100);
         });
 
+        it("Should revert if mint price is zero", async function () {
+            await expect(galeonContract.setMintPrice(0)).to.be.revertedWith("Invalid_mint_price");
+        });
+
     
     });
     
