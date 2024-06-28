@@ -283,8 +283,15 @@ describe("Galeon Tests", function () {
         });
 
         it("Should revert if value exceeds sender's balance", async function () {
-            await expect(galeonContract.approve(addr1.address, 200))
+            await expect(galeonContract.aperove(addr1.address, 200))
                 .to.be.revertedWith("Insufficient_balance");
+        });
+
+        it("Should allow setting allowance to zero", async function () {
+            await galeonContract.approve(addr1.address, 50);
+            await galeonContract.approve(addr1.address, 0);
+            const allowance = await galeonContract.allowance(owner.address, addr1.address);
+            expect(allowance).to.equal(0);
         });
     
     
