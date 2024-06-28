@@ -271,6 +271,12 @@ describe("Galeon Tests", function () {
             expect(allowance).to.equal(0);
         });
 
+        it("Should emit Transfer event", async function () {
+            await expect(galeonContract.connect(addr1).transferFrom(owner.address, addr2.address, 50))
+                .to.emit(galeonContract, "Transfer")
+                .withArgs(owner.address, addr2.address, 50);
+        });
+
     });
     
 
