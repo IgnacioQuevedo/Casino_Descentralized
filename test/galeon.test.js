@@ -263,6 +263,14 @@ describe("Galeon Tests", function () {
             const allowance = await galeonContract.allowance(owner.address, addr1.address);
             expect(allowance).to.equal(50);
         });
+
+        it("Should overwrite the current allowance", async function () {
+            await galeonContract.approve(addr1.address, 50);
+            await galeonContract.approve(addr1.address, 100);
+            const allowance = await galeonContract.allowance(owner.address, addr1.address);
+            expect(allowance).to.equal(100);
+        });
+    
     
     });
     
