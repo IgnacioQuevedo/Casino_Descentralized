@@ -52,7 +52,7 @@ contract OwnersContract is IOwnersContract {
     function removeOwner(address _owner) external {
 
         require(isOwner[msg.sender], "Not_an_owner");
-        require(isOwner[_owner], "Already_an_owner");
+        require(isOwner[_owner], "Not_an_owner");
 
 
         //Need to implement the logic to update the balances of all the owners

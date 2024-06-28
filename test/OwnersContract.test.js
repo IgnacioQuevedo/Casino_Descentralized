@@ -95,6 +95,10 @@ describe("OwnersContract Tests", function () {
             const [, , , , newOwner] = await ethers.getSigners();
             await expect(ownersContract.connect(nonOwner).removeOwner(newOwner.address)).to.be.revertedWith("Not_an_owner");
         });
+        
+        it("Should revert if trying to remove a non-owner", async function () {
+            await expect(ownersContract.removeOwner(nonOwner.address)).to.be.revertedWith("Not_an_owner");
+        });
    
     });
 });
