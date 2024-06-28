@@ -42,6 +42,8 @@ describe("OwnersContract Tests", function () {
             expect(await ownersContract.isOwner(owner.address)).to.be.true;
         });
 
-  
+        it("IsOwner should be false for non-owners", async function () {
+            expect(await ownersContract.isOwner(nonOwner.address)).to.be.false;
+        });
     });
 });
