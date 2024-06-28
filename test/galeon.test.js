@@ -94,6 +94,19 @@ describe("Galeon Tests", function () {
         });
     });
 
+    describe("Mint Validations", function () {
+        beforeEach(async function () {
+            await galeonContract.setMintPrice(1); 
+        });
+    
+        it("Should mint tokens successfully when value sent is equal to the total cost", async function () {
+            await galeonContract.mint(100, { value: 100 });
+            expect(await galeonContract.totalSupply()).to.equal(100);
+            expect(await galeonContract.balanceOf(owner.address)).to.equal(100);
+        });
+    });
+    
+
     describe("MintPrice Validations", function () {
         it("Mint price should be get", async function () {
             expect(await galeonContract.mintPrice()).to.be.equals(0);
@@ -314,8 +327,6 @@ describe("Galeon Tests", function () {
         });
 
     });
-    
-
     
 
     describe("Approve Validations", function () {
