@@ -307,6 +307,12 @@ describe("Galeon Tests", function () {
                 .to.be.revertedWith("Insufficient_allowance");
         });
 
+        it("Should transfer tokens if msg.sender is the owner", async function () {
+            await galeonContract.transferFrom(owner.address, addr2.address, 50);
+            expect(await galeonContract.balanceOf(owner.address)).to.equal(50);
+            expect(await galeonContract.balanceOf(addr2.address)).to.equal(50);
+        });
+
     });
     
 
