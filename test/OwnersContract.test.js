@@ -95,9 +95,28 @@ describe("OwnersContract Tests", function () {
             const [, , , , newOwner] = await ethers.getSigners();
             await expect(ownersContract.connect(nonOwner).removeOwner(newOwner.address)).to.be.revertedWith("Not_an_owner");
         });
-        
+
         it("Should revert if trying to remove a non-owner", async function () {
             await expect(ownersContract.removeOwner(nonOwner.address)).to.be.revertedWith("Not_an_owner");
+        });
+
+        it("Should remove an owner with no balances and update ownersCount", async function () {
+
+            const [, , , , newOwner] = await ethers.getSigners();
+            await ownersContract.addOwner(newOwner.address);
+            
+            await ownersContract.removeOwner(newOwner.address);
+            expect(await ownersContract.isOwner(newOwner.address)).to.be.false;
+            expect(await ownersContract.ownersCount()).to.be.equal(1);
+
+            // Checking that owner metadata and owners list are deleted
+            const ownerData = await ownersContract.getOwner(newOwner.address);
+            expect(ownerData.isOwner).to.be.false;
+            expect(ownerData.galeonsToClaim).to.be.equal(0);
+            expect(ownerData.ethToClaim).to.be.equal(0);
+
+            const removedOwnerAddress = await ownersContract.ownersList(1);
+            expect(removedOwnerAddress).to.be.equal(ethers.constants.AddressZero);
         });
    
     });
