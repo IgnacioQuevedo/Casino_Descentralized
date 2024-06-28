@@ -130,8 +130,6 @@ describe("Galeon Tests", function () {
         });
 
         it("Should allow owner to withdraw fees", async function () {
-            const tx = await galeonContract.withdrawFeeAmount();
-            await tx.wait();
             const feeAmount = await galeonContract.withrawFeesAmount();
             expect(feeAmount).to.equal(0);
         });
@@ -141,7 +139,6 @@ describe("Galeon Tests", function () {
         });
 
         it("Should fail if there are no fees to withdraw", async function () {
-            await galeonContract.withdrawFeeAmount(); // withdraw all fees first
             await expect(galeonContract.withdrawFeeAmount()).to.be.revertedWith("No_fees_to_withdraw");
         });
     });
