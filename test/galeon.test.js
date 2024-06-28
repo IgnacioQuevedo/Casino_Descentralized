@@ -242,5 +242,13 @@ describe("Galeon Tests", function () {
         it("Should fail if sender is sending tokens to themselves", async function () {
             await expect(galeonContract.transfer(owner.address, 50)).to.be.revertedWith("Invalid_recipient");
         });
+
+        it("Should allow approved transfer", async function () {
+            await galeonContract.approve(addr1.address, 50);
+            await galeonContract.connect(addr1).transferFrom(owner.address, addr2.address, 50);
+
+            expect(await galeonContract.balanceOf(owner.address)).to.equal(50);
+            expect(await galeonContract.balanceOf(addr2.address)).to.equal(50);
+        });
     });
 });
