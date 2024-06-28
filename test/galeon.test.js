@@ -270,6 +270,12 @@ describe("Galeon Tests", function () {
             const allowance = await galeonContract.allowance(owner.address, addr1.address);
             expect(allowance).to.equal(100);
         });
+
+        it("Should emit Approval event", async function () {
+            await expect(galeonContract.approve(addr1.address, 50))
+                .to.emit(galeonContract, "Approval")
+                .withArgs(owner.address, addr1.address, 50);
+        });
     
     
     });
