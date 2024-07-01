@@ -620,4 +620,45 @@ describe('Wildcard', function () {
       );
     });
   });
+
+  describe('setApprovalForAll', function () {
+    let tokenOwner, operator1, operator2;
+
+    beforeEach(async function () {
+      [tokenOwner, operator1, operator2] = await ethers.getSigners();
+    });
+
+    it('Should set operator approval correctly', async function () {
+      await wildcard
+        .connect(tokenOwner)
+        .setApprovalForAll(operator1.address, true);
+      expect(
+        await wildcard.isApprovedForAll(tokenOwner.address, operator1.address)
+      ).to.be.true;
+    });
+
+    it('Should revert if operator address is the zero address', async function () {
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .setApprovalForAll(ethers.constants.AddressZero, true)
+      ).to.be.revertedWith('Invalid_Operator');
+    });
+
+    it('Should allow multiple operator approvals', async function () {
+      await wildcard
+        .connect(tokenOwner)
+        .setApprovalForAll(operator1.address, true);
+      await wildcard
+        .connect(tokenOwner)
+        .setApprovalForAll(operator2.address, true);
+
+      expect(
+        await wildcard.isApprovedForAll(tokenOwner.address, operator1.address)
+      ).to.be.true;
+      expect(
+        await wildcard.isApprovedForAll(tokenOwner.address, operator2.address)
+      ).to.be.true;
+    });
+  });
 });

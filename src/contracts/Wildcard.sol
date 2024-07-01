@@ -245,4 +245,11 @@ contract Wildcard is IWildcard {
     function _exists(uint256 tokenId) internal view returns (bool) {
         return _owners[tokenId] != address(0);
     }
+
+    function isApprovedForAll(
+        address owner,
+        address newOperator
+    ) public view returns (bool) {
+        return operator[owner][newOperator];
+    }
 }
