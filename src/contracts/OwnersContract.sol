@@ -145,3 +145,4 @@ contract OwnersContract is IOwnersContract {
         ownerMetadata[_owner].ethToClaim = _ethToClaim;
     }
 }
+
