@@ -165,6 +165,8 @@ contract OwnersContract is IOwnersContract {
         require(galeonsToClaim >= _amount, "Insufficient_balance");
 
         ownerMetadata[msg.sender].galeonsToClaim -= _amount;
+        galeonsClaimed -= _amount;
+        
         Galeon(galeonContract).transfer(msg.sender, _amount);
     }
 
