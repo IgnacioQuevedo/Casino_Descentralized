@@ -177,7 +177,7 @@ describe('Wildcard', function () {
           wildcard
             .connect(bettingContract)
             .mint(ethers.constants.AddressZero, 100, 0)
-        ).to.be.revertedWith('Invalid address');
+        ).to.be.revertedWith('Invalid_to');
       });
 
       it('Should revert if transferring to address zero', async function () {
@@ -196,7 +196,7 @@ describe('Wildcard', function () {
       it('Should revert if burning by non-betting contract', async function () {
         await wildcard.connect(bettingContract).mint(addr1.address, 100, 0);
         await expect(wildcard.burn(1)).to.be.revertedWith(
-          'Only betting contract can burn'
+          'Only_Betting_Contract'
         );
       });
 
@@ -659,6 +659,133 @@ describe('Wildcard', function () {
       expect(
         await wildcard.isApprovedForAll(tokenOwner.address, operator2.address)
       ).to.be.true;
+    });
+  });
+
+  describe('mint', function () {
+    let wildcardTypeDayBefore, wildcardTypeDoubleSpending;
+
+    before(async function () {
+      const wildcardTypes = await wildcard.getWildcardTypes();
+      wildcardTypeDayBefore = wildcardTypes[0];
+      wildcardTypeDoubleSpending = wildcardTypes[1];
+    });
+
+    it('Should mint a new token to the specified address', async function () {
+      const initialSupply = await wildcard.totalSupply();
+      const initialBalance = await wildcard.balanceOf(addr1.address);
+
+      await expect(
+        wildcard
+          .connect(bettingContract)
+          .mint(addr1.address, 123, wildcardTypeDayBefore)
+      )
+        .to.emit(wildcard, 'Transfer')
+        .withArgs(
+          ethers.constants.AddressZero,
+          addr1.address,
+          initialSupply.add(1)
+        );
+
+      expect(await wildcard.totalSupply()).to.equal(initialSupply.add(1));
+      expect(await wildcard.balanceOf(addr1.address)).to.equal(
+        initialBalance.add(1)
+      );
+      expect(await wildcard.ownerOf(initialSupply.add(1))).to.equal(
+        addr1.address
+      );
+    });
+
+    it('Should revert if the recipient address is zero', async function () {
+      await expect(
+        wildcard
+          .connect(bettingContract)
+          .mint(ethers.constants.AddressZero, 123, wildcardTypeDayBefore)
+      ).to.be.revertedWith('Invalid_to');
+    });
+
+    it('Should revert if the amount is not valid', async function () {
+      await expect(
+        wildcard
+          .connect(bettingContract)
+          .mint(addr1.address, 0, wildcardTypeDayBefore)
+      ).to.be.revertedWith('Invalid_amount');
+    });
+
+    it('Should revert if not called by the betting contract', async function () {
+      await expect(
+        wildcard.mint(addr1.address, 123, wildcardTypeDayBefore)
+      ).to.be.revertedWith('Only_Betting_Contract');
+    });
+
+    it('Should mint a token to a contract implementing IERC721Receiver', async function () {
+      const ERC721Receiver = await ethers.getContractFactory('ERC721Receiver');
+      const receiverContract = await ERC721Receiver.deploy();
+
+      const initialSupply = await wildcard.totalSupply();
+      await expect(
+        wildcard
+          .connect(bettingContract)
+          .mint(receiverContract.address, 123, wildcardTypeDayBefore)
+      )
+        .to.emit(wildcard, 'Transfer')
+        .withArgs(
+          ethers.constants.AddressZero,
+          receiverContract.address,
+          initialSupply.add(1)
+        );
+      expect(await wildcard.ownerOf(initialSupply.add(1))).to.equal(
+        receiverContract.address
+      );
+    });
+  });
+
+  describe('burn', function () {
+    let wildcardTypeDayBefore, wildcardTypeDoubleSpending;
+    let tokenOwner, nonOwner, tokenId;
+    const invalidTokenId = 999;
+
+    before(async function () {
+      const wildcardTypes = await wildcard.getWildcardTypes();
+      wildcardTypeDayBefore = wildcardTypes[0];
+      wildcardTypeDoubleSpending = wildcardTypes[1];
+    });
+
+    beforeEach(async function () {
+      [tokenOwner, nonOwner] = await ethers.getSigners();
+      await wildcard
+        .connect(bettingContract)
+        .mint(tokenOwner.address, 100, wildcardTypeDayBefore);
+      tokenId = await wildcard.currentTokenID();
+    });
+
+    it('Should burn a token when called by betting contract', async function () {
+      const initialSupply = await wildcard.totalSupply();
+      const initialBalance = await wildcard.balanceOf(tokenOwner.address);
+
+      await expect(wildcard.connect(bettingContract).burn(tokenId))
+        .to.emit(wildcard, 'Transfer')
+        .withArgs(tokenOwner.address, ethers.constants.AddressZero, tokenId);
+
+      expect(await wildcard.totalSupply()).to.equal(initialSupply.sub(1));
+      expect(await wildcard.balanceOf(tokenOwner.address)).to.equal(
+        initialBalance.sub(1)
+      );
+      await expect(wildcard.ownerOf(tokenId)).to.be.revertedWith(
+        'Invalid token ID'
+      );
+    });
+
+    it('Should revert if called by an address other than the betting contract', async function () {
+      await expect(
+        wildcard.connect(tokenOwner).burn(tokenId)
+      ).to.be.revertedWith('Only_Betting_Contract');
+    });
+
+    it('Should revert if the token ID is invalid', async function () {
+      await expect(
+        wildcard.connect(bettingContract).burn(invalidTokenId)
+      ).to.be.revertedWith('Invalid token ID');
     });
   });
 });

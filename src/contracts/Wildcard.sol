@@ -174,31 +174,41 @@ contract Wildcard is IWildcard {
         uint256 _betId,
         WildcardType _wildcardType
     ) external override {
+        require(_to != address(0), "Invalid_to");
+        require(_betId > 0, "Invalid_amount");
         require(msg.sender == bettingContract, "Only_Betting_Contract");
-        require(_to != address(0), "Invalid address");
 
         _currentTokenID++;
-        uint256 newTokenId = _currentTokenID;
         totalSupply++;
-
         balances[_to] += 1;
-        _owners[newTokenId] = _to;
+        _owners[_currentTokenID] = _to;
 
-        wildcardMetadata[newTokenId] = WildcardMetadata({
+        wildcardMetadata[_currentTokenID] = WildcardMetadata({
             betId: _betId,
             wildcardType: _wildcardType
         });
 
-        emit Transfer(address(0), _to, newTokenId);
+        emit Transfer(address(0), _to, _currentTokenID);
+
+        if (_to.code.length > 0) {
+            bytes4 retval = IERC721TokenReceiver(_to).onERC721Received(
+                msg.sender,
+                address(0),
+                _currentTokenID,
+                ""
+            );
+
+            require(
+                retval == IERC721TokenReceiver.onERC721Received.selector,
+                "Invalid_contract"
+            );
+        }
     }
 
     function burn(uint256 _tokenId) external override {
-        require(
-            msg.sender == bettingContract,
-            "Only betting contract can burn"
-        );
+        require(msg.sender == bettingContract, "Only_Betting_Contract");
         address owner = ownerOf(_tokenId);
-        require(owner != address(0), "Invalid token ID");
+        require(owner != address(0), "Invalid_tokenId");
 
         balances[owner] -= 1;
         totalSupply--;
