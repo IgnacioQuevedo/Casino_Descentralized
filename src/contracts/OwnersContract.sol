@@ -24,9 +24,7 @@ contract OwnersContract is IOwnersContract {
         return ownerMetadata[_owner].isOwner;
     }
 
-    function getOwner(
-        address _owner
-    ) external view returns (Owner memory _ownerMetadata) {
+    function getOwner(address _owner) external view returns (Owner memory _ownerMetadata) {
         return ownerMetadata[_owner];
     }
 

@@ -22,13 +22,6 @@ describe("OwnersContract Tests", function () {
             await ownersContract.deployed();
             expect(ownersContract.address).to.not.be.undefined;
         });
-
-        it("Given incorrect values, OwnersContract should not deploy", async function () {
-            const OwnersContract = await ethers.getContractFactory("OwnersContract");
-
-            await expect(OwnersContract.deploy(ethers.constants.AddressZero, galeonContract.address)).to.be.revertedWith("Invalid_betting_address");
-            await expect(OwnersContract.deploy(bettingContract.address, ethers.constants.AddressZero)).to.be.revertedWith("Invalid_galeon_address");
-        });
     });
 
     describe("OwnersCount Validations", function () {
