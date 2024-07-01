@@ -149,7 +149,9 @@ contract Wildcard is IWildcard {
         require(_tokenId <= _currentTokenID, "Invalid_tokenId");
         address owner = ownerOf(_tokenId);
         require(
-            owner == msg.sender || operator[owner][msg.sender],
+            owner == msg.sender ||
+                operator[owner][msg.sender] ||
+                allowed[_tokenId] == msg.sender,
             "Not_authorized"
         );
 
@@ -162,7 +164,7 @@ contract Wildcard is IWildcard {
         address _operator,
         bool _approved
     ) external override {
-        require(_operator != address(0), "Invalid_operator");
+        require(_operator != address(0), "Invalid_Operator");
 
         operator[msg.sender][_operator] = _approved;
     }

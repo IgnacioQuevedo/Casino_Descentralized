@@ -403,7 +403,6 @@ describe('Wildcard', function () {
         .withArgs(tokenOwner.address, tokenReceiver.address, tokenId);
       expect(await wildcard.ownerOf(tokenId)).to.equal(tokenReceiver.address);
 
-      // Verify that the approval is cleared
       expect(await wildcard.getApproved(tokenId)).to.equal(
         ethers.constants.AddressZero
       );
@@ -480,17 +479,15 @@ describe('Wildcard', function () {
             unauthorizedSpender.address,
             tokenReceiver.address,
             tokenId
-          ) // Incorrect _from
+          )
       ).to.be.revertedWith('Not_the_owner');
     });
 
     it('Should revert if transferring to a contract that does not implement IERC721Receiver', async function () {
-      // Define bytecode and ABI for a simple contract NOT implementing IERC721TokenReceiver
       const nonReceiverBytecode =
         '0x6080604052348015600f57600080fd5b5060358061001e6000396000f3fe6080604052600080fdfea2646970667358221220bb966b938954533d1a5787fa6950d44431a0d472f4f01c61f6bb0652e40b806064736f6c63430008120033';
       const nonReceiverABI = [];
 
-      // Deploy the non-receiver contract directly using ethers.js
       const factory = new ethers.ContractFactory(
         nonReceiverABI,
         nonReceiverBytecode,
@@ -499,7 +496,6 @@ describe('Wildcard', function () {
       const nonReceiverContract = await factory.deploy();
       await nonReceiverContract.deployed();
 
-      // Expect the transfer to revert
       await expect(
         wildcard
           .connect(tokenOwner)
@@ -510,7 +506,6 @@ describe('Wildcard', function () {
           )
       ).to.be.reverted;
 
-      // Optional: Check for specific revert reasons (if your contract provides them)
       try {
         await wildcard
           .connect(tokenOwner)
@@ -529,6 +524,100 @@ describe('Wildcard', function () {
         );
         expect(revertWithoutReason || callError).to.be.true;
       }
+    });
+  });
+
+  describe('approve', function () {
+    let tokenOwner,
+      approvedSpender,
+      anotherSpender,
+      operator,
+      unauthorizedSpender;
+    const tokenId = 1;
+    const invalidTokenId = 999;
+
+    beforeEach(async function () {
+      [
+        tokenOwner,
+        approvedSpender,
+        anotherSpender,
+        operator,
+        unauthorizedSpender,
+      ] = await ethers.getSigners();
+      await wildcard.connect(bettingContract).mint(tokenOwner.address, 100, 0);
+    });
+
+    it('Should approve another address to transfer the token', async function () {
+      await expect(
+        wildcard.connect(tokenOwner).approve(approvedSpender.address, tokenId)
+      )
+        .to.emit(wildcard, 'Approval')
+        .withArgs(tokenOwner.address, approvedSpender.address, tokenId);
+
+      expect(await wildcard.getApproved(tokenId)).to.equal(
+        approvedSpender.address
+      );
+    });
+
+    it('Should change the approved address for a token', async function () {
+      await wildcard
+        .connect(tokenOwner)
+        .approve(approvedSpender.address, tokenId);
+      await expect(
+        wildcard.connect(tokenOwner).approve(anotherSpender.address, tokenId)
+      )
+        .to.emit(wildcard, 'Approval')
+        .withArgs(tokenOwner.address, anotherSpender.address, tokenId);
+
+      expect(await wildcard.getApproved(tokenId)).to.equal(
+        anotherSpender.address
+      );
+    });
+
+    it('Should revert if token ID is invalid', async function () {
+      await expect(
+        wildcard
+          .connect(tokenOwner)
+          .approve(approvedSpender.address, invalidTokenId)
+      ).to.be.revertedWith('Invalid_tokenId');
+    });
+
+    it('Should revert if caller is not owner, operator, or currently approved', async function () {
+      await expect(
+        wildcard
+          .connect(unauthorizedSpender)
+          .approve(approvedSpender.address, tokenId)
+      ).to.be.revertedWith('Not_authorized');
+    });
+
+    it('Should approve when called by an operator', async function () {
+      await wildcard
+        .connect(tokenOwner)
+        .setApprovalForAll(operator.address, true);
+      await expect(
+        wildcard.connect(operator).approve(approvedSpender.address, tokenId)
+      )
+        .to.emit(wildcard, 'Approval')
+        .withArgs(tokenOwner.address, approvedSpender.address, tokenId);
+      expect(await wildcard.getApproved(tokenId)).to.equal(
+        approvedSpender.address
+      );
+    });
+
+    it('Should approve when called by an approved address', async function () {
+      await wildcard
+        .connect(tokenOwner)
+        .approve(approvedSpender.address, tokenId);
+      await expect(
+        wildcard
+          .connect(approvedSpender)
+          .approve(anotherSpender.address, tokenId)
+      )
+        .to.emit(wildcard, 'Approval')
+        .withArgs(tokenOwner.address, anotherSpender.address, tokenId);
+      expect(await wildcard.getApproved(tokenId)).to.equal(
+        anotherSpender.address
+      );
     });
   });
 });
