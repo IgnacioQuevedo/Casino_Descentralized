@@ -10,7 +10,7 @@ describe("Galeon Tests", function () {
 
     beforeEach(async function () {
         [owner, addr1, addr2, nonOwner] = await ethers.getSigners();
-
+        
         const OwnersContract = await ethers.getContractFactory("OwnersContract");
         ownersContract = await OwnersContract.deploy();
         await ownersContract.deployed();
@@ -18,6 +18,8 @@ describe("Galeon Tests", function () {
         const Galeon = await ethers.getContractFactory("Galeon");
         galeonContract = await Galeon.deploy(_name, _symbol, ownersContract.address);
         await galeonContract.deployed();
+
+
     });
 
     describe("Galeon Deployment", function () {
@@ -415,3 +417,4 @@ describe("Galeon Tests", function () {
     });
 
 });
+

@@ -11,14 +11,14 @@ describe("OwnersContract Tests", function () {
     beforeEach(async function () {
         [owner, bettingContract, galeonContract, nonOwner] = await ethers.getSigners();
         const OwnersContract = await ethers.getContractFactory("OwnersContract");
-        ownersContract = await OwnersContract.deploy(bettingContract.address, galeonContract.address);
+        ownersContract = await OwnersContract.deploy();
         await ownersContract.deployed();
     });
 
     describe("OwnersContract Deployment", function () {
         it("Deploying OwnersContract", async function () {
             const OwnersContract = await ethers.getContractFactory("OwnersContract");
-            const ownersContract = await OwnersContract.deploy(bettingContract.address, galeonContract.address);
+            const ownersContract = await OwnersContract.deploy();
             await ownersContract.deployed();
             expect(ownersContract.address).to.not.be.undefined;
         });

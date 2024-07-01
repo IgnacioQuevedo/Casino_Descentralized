@@ -3,6 +3,7 @@ pragma solidity 0.8.24;
 import "src/interfaces/IOwnersContract.sol";
 import "src/contracts/BettingContract.sol";
 import "src/contracts/Galeon.sol";
+import "src/interfaces/IERC721TokenReceiver.sol";
 
 contract OwnersContract is IOwnersContract {
     address public bettingContract;
@@ -12,13 +13,7 @@ contract OwnersContract is IOwnersContract {
     mapping(uint256 => address) public ownersList;
     mapping(address => Owner) public ownerMetadata;
 
-    constructor(address _bettingContract, address _galeonContract) {
-        require(_bettingContract != address(0), "Invalid_betting_address");
-        require(_galeonContract != address(0), "Invalid_galeon_address");
-
-        bettingContract = _bettingContract;
-        galeonContract = _galeonContract;
-
+    constructor() {
         Owner memory ownerMetada = Owner(true, 0, 0, 0);
         ownerMetadata[msg.sender] = ownerMetada;
         ownersList[0] = msg.sender;
@@ -40,7 +35,7 @@ contract OwnersContract is IOwnersContract {
         require(isOwner(msg.sender), "Not_an_owner");
         require(!isOwner(_owner), "Already_an_owner");
 
-        //Need to implement the logic to update the balances of all the owners
+        //Logica para actualizar saldos...
 
         ownersCount += 1;
         Owner memory ownerMetada = Owner(true, ownersCount - 1, 0, 0);
@@ -49,8 +44,6 @@ contract OwnersContract is IOwnersContract {
     }
 
     /// @notice Permite elimina un owner del protocolo
-    /// @dev Si _owner tiene saldo de Galeones o ETH pendientes de retiro, solo marque al owner como no owner
-    /// @dev Si _owner no tiene saldo de Galeones o ETH pendientes de retiro, elimine al owner de las dos listas dispuestas en el state del contrato
     /// @dev Actualizar los saldos de Galeones y ETH a retirar de todos los owners antes de eliminar al owner
     /// @param _owner La dirección del owner a eliminar
     function removeOwner(address _owner) external {
@@ -69,21 +62,36 @@ contract OwnersContract is IOwnersContract {
             delete ownerMetadata[_owner];
         }
     }
-
+    /// @notice Establece el address del contrato de apuestas
     function setBettingContract(address _bettingContract) external {
         require(isOwner(msg.sender), "Not_an_owner");
         require(_bettingContract != address(0), "Invalid_address");
-        //require(_bettingContract IERC721, "Invalid_contract"); //TODO: Check if the address is a contract
 
+        if (_bettingContract.code.length > 0) {
+            bytes4 retval = IERC721TokenReceiver(_bettingContract)
+                .onERC721Received(msg.sender, msg.sender, 0, "");
+
+            require(
+                retval == IERC721TokenReceiver.onERC721Received.selector,
+                "Invalid_contract"
+            );
+        }
         bettingContract = _bettingContract;
     }
 
     /// @notice Establece el address del contrato Galeon
-    /// @dev Revertir si la dirección _galeonContract no es un contrato, con "Invalid_contract"
-    /// @param _galeonContract La dirección del contrato de apuestas
     function setGaleonContract(address _galeonContract) external {
         require(isOwner(msg.sender), "Not_an_owner");
-        // require(_galeonContract IERC721, "Invalid_address"); //TODO: Check if the address is a contract
+
+        if (_galeonContract.code.length > 0) {
+            bytes4 retval = IERC721TokenReceiver(_galeonContract)
+                .onERC721Received(msg.sender, msg.sender, 0, "");
+
+            require(
+                retval == IERC721TokenReceiver.onERC721Received.selector,
+                "Invalid_contract"
+            );
+        }
 
         galeonContract = _galeonContract;
     }
