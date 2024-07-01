@@ -166,7 +166,7 @@ contract OwnersContract is IOwnersContract {
 
         ownerMetadata[msg.sender].galeonsToClaim -= _amount;
         galeonsClaimed -= _amount;
-        
+
         Galeon(galeonContract).transfer(msg.sender, _amount);
     }
 
@@ -176,7 +176,10 @@ contract OwnersContract is IOwnersContract {
 
         uint256 ethToClaim = ownerMetadata[msg.sender].ethToClaim;
         require(ethToClaim >= _amount, "Insufficient_balance");
+        
         ownerMetadata[msg.sender].ethToClaim -= _amount;
+
+        ethsClaimed -= _amount;
 
         payable(msg.sender).transfer(_amount);
     }
