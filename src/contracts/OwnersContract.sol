@@ -5,11 +5,8 @@ import "src/contracts/BettingContract.sol";
 import "src/contracts/Galeon.sol";
 
 contract OwnersContract is IOwnersContract {
-    address public bettingContractAddress;
-    BettingContract public bettingContract;
-
-    address public galeonContractAddress;
-    Galeon public galeonContract;
+    address public bettingContract;
+    address public galeonContract;
     uint256 public ownersCount;
 
     mapping(uint256 => address) public ownersList;
@@ -19,12 +16,9 @@ contract OwnersContract is IOwnersContract {
         require(_bettingContract != address(0), "Invalid_betting_address");
         require(_galeonContract != address(0), "Invalid_galeon_address");
 
-        bettingContractAddress = _bettingContract;
-        bettingContract = BettingContract(_bettingContract);
+        bettingContract = _bettingContract;
+        galeonContract = _galeonContract;
 
-        galeonContractAddress = _galeonContract;
-        galeonContract = Galeon(_galeonContract);
-    
         Owner memory ownerMetada = Owner(true, 0, 0, 0);
         ownerMetadata[msg.sender] = ownerMetada;
         ownersList[0] = msg.sender;
@@ -35,7 +29,9 @@ contract OwnersContract is IOwnersContract {
         return ownerMetadata[_owner].isOwner;
     }
 
-    function getOwner(address _owner) external view returns (Owner memory _ownerMetadata) {
+    function getOwner(
+        address _owner
+    ) external view returns (Owner memory _ownerMetadata) {
         return ownerMetadata[_owner];
     }
 
@@ -65,7 +61,10 @@ contract OwnersContract is IOwnersContract {
         ownerMetadata[_owner].isOwner = false;
         ownersCount -= 1;
 
-        if (ownerMetadata[_owner].galeonsToClaim == 0 && ownerMetadata[_owner].ethToClaim == 0) {
+        if (
+            ownerMetadata[_owner].galeonsToClaim == 0 &&
+            ownerMetadata[_owner].ethToClaim == 0
+        ) {
             delete ownersList[ownerMetadata[_owner].ownerIndex];
             delete ownerMetadata[_owner];
         }
@@ -73,7 +72,7 @@ contract OwnersContract is IOwnersContract {
 
     function setBettingContract(address _bettingContract) external {
         require(isOwner(msg.sender), "Not_an_owner");
-        require(_bettingContract != address(0), "Invalid_address"); 
+        require(_bettingContract != address(0), "Invalid_address");
         //require(_bettingContract IERC721, "Invalid_contract"); //TODO: Check if the address is a contract
 
         bettingContract = _bettingContract;
@@ -117,32 +116,32 @@ contract OwnersContract is IOwnersContract {
     /// @notice Permite a cada owner retirar los Galeones acumulados en su cuenta
     /// @param _amount La cantidad de Galeones a retirar
     function withdrawGaleons(uint256 _amount) external {
-        require(isOwner[msg.sender], "Not_an_owner");
-        require(getOwner[msg.sender], message);
-        (,,uint256 galeonsToClaim,) = ownerMetadata[msg.sender];
+        require(isOwner(msg.sender), "Not_an_owner");
+        uint256 galeonsToClaim = ownerMetadata[msg.sender].galeonsToClaim;
         require(galeonsToClaim >= _amount, "Insufficient_balance");
 
         ownerMetadata[msg.sender].galeonsToClaim -= _amount;
-        galeonContract.transfer(msg.sender, _amount);
+        Galeon(galeonContract).transfer(msg.sender, _amount);
     }
 
     function withdrawEth(uint256 _amount) external {
         require(isOwner(msg.sender), "Not_an_owner");
-        
-        require(ownerMetadata[msg.sender]; >= _amount, "Insufficient_balance");
-        (,,,uint256 ethToClaim) = ownerMetadata[msg.sender];
-        require(ethToClaim >= _amount, "Insufficient_balance");
 
+        uint256 ethToClaim = ownerMetadata[msg.sender].ethToClaim;
+        require(ethToClaim >= _amount, "Insufficient_balance");
         ownerMetadata[msg.sender].ethToClaim -= _amount;
 
         payable(msg.sender).transfer(_amount);
     }
 
     // Auxiliar function for testing purposes
-    function updateBalances(address _owner, uint256 _galeonsToClaim, uint256 _ethToClaim) external {
+    function updateBalances(
+        address _owner,
+        uint256 _galeonsToClaim,
+        uint256 _ethToClaim
+    ) external {
         require(isOwner(msg.sender), "Not_an_owner");
         ownerMetadata[_owner].galeonsToClaim = _galeonsToClaim;
         ownerMetadata[_owner].ethToClaim = _ethToClaim;
     }
 }
-
