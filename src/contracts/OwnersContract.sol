@@ -115,23 +115,27 @@ contract OwnersContract is IOwnersContract {
     }
 
     /// @notice Permite a cada owner retirar los Galeones acumulados en su cuenta
-    /// @dev Revertir si el owner no tiene suficientes Galeones para retirar, con "Insufficient_balance"
     /// @param _amount La cantidad de Galeones a retirar
     function withdrawGaleons(uint256 _amount) external {
-        require(isOwner(msg.sender), "Not_an_owner");
-        require(, message);
+        require(isOwner[msg.sender], "Not_an_owner");
+        require(getOwner[msg.sender], message);
+        (,,uint256 galeonsToClaim,) = ownerMetadata[msg.sender];
+        require(galeonsToClaim >= _amount, "Insufficient_balance");
 
-        // Logic to withdraw Galeons
+        ownerMetadata[msg.sender].galeonsToClaim -= _amount;
+        galeonContract.transfer(msg.sender, _amount);
     }
 
-    /// @notice Permite a cada owner retirar los ETH acumulados en su cuenta
-    /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
-    /// @dev Revertir si el owner no tiene suficientes ETH para retirar, con "Insufficient_balance"
-    /// @param _amount La cantidad de ETH a retirar
     function withdrawEth(uint256 _amount) external {
         require(isOwner(msg.sender), "Not_an_owner");
+        
+        require(ownerMetadata[msg.sender]; >= _amount, "Insufficient_balance");
+        (,,,uint256 ethToClaim) = ownerMetadata[msg.sender];
+        require(ethToClaim >= _amount, "Insufficient_balance");
 
-        // Logic to withdraw ETH
+        ownerMetadata[msg.sender].ethToClaim -= _amount;
+
+        payable(msg.sender).transfer(_amount);
     }
 
     // Auxiliar function for testing purposes
