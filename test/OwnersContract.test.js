@@ -136,7 +136,9 @@ describe("OwnersContract Tests", function () {
             expect(ownerData.galeonsToClaim).to.be.equal(100);
             expect(ownerData.ethToClaim).to.be.equal(200);
         });
-   
+        
+
+        //Update balance tests missing
     });
 });
 

@@ -1,10 +1,15 @@
 pragma solidity 0.8.24;
 
 import "src/interfaces/IOwnersContract.sol";
+import "src/contracts/BettingContract.sol";
+import "src/contracts/Galeon.sol";
 
 contract OwnersContract is IOwnersContract {
-    address public bettingContract;
-    address public galeonContract;
+    address public bettingContractAddress;
+    BettingContract public bettingContract;
+
+    address public galeonContractAddress;
+    Galeon public galeonContract;
     uint256 public ownersCount;
 
     mapping(uint256 => address) public ownersList;
@@ -14,9 +19,12 @@ contract OwnersContract is IOwnersContract {
         require(_bettingContract != address(0), "Invalid_betting_address");
         require(_galeonContract != address(0), "Invalid_galeon_address");
 
-        bettingContract = _bettingContract;
-        galeonContract = _galeonContract;
+        bettingContractAddress = _bettingContract;
+        bettingContract = BettingContract(_bettingContract);
 
+        galeonContractAddress = _galeonContract;
+        galeonContract = Galeon(_galeonContract);
+    
         Owner memory ownerMetada = Owner(true, 0, 0, 0);
         ownerMetadata[msg.sender] = ownerMetada;
         ownersList[0] = msg.sender;
@@ -63,34 +71,25 @@ contract OwnersContract is IOwnersContract {
         }
     }
 
-    /// @notice Establece el address del contrato de apuestas
-    /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
-    /// @dev Revertir si la dirección _bettingContract es cero, con "Invalid_address"
-    /// @dev Revertir si la dirección _bettingContract no es un contrato, con "Invalid_contract"
-    /// @param _bettingContract La dirección del contrato de apuestas
     function setBettingContract(address _bettingContract) external {
         require(isOwner(msg.sender), "Not_an_owner");
-        require(_bettingContract != address(0), "Invalid_address"); //We need to check if the address is a contract, not this.
+        require(_bettingContract != address(0), "Invalid_address"); 
+        //require(_bettingContract IERC721, "Invalid_contract"); //TODO: Check if the address is a contract
 
         bettingContract = _bettingContract;
     }
 
     /// @notice Establece el address del contrato Galeon
-    /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
-    /// @dev Revertir si la dirección _galeonContract es cero, con "Invalid_address"
     /// @dev Revertir si la dirección _galeonContract no es un contrato, con "Invalid_contract"
     /// @param _galeonContract La dirección del contrato de apuestas
     function setGaleonContract(address _galeonContract) external {
         require(isOwner(msg.sender), "Not_an_owner");
-        require(_galeonContract != address(0), "Invalid_address"); //This is not ok, we need to check if the address is a contract
+        // require(_galeonContract IERC721, "Invalid_address"); //TODO: Check if the address is a contract
 
         galeonContract = _galeonContract;
     }
 
     /// @notice Permite a los owners reclamar los Galeones que se han acumulado en el contrato de apuestas
-    /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
-    /// @dev Revertir si el contrato de apuestas no ha sido establecido, con "Betting_contract_not_set"
-    /// @dev Revertir si el contrato de Galeon no ha sido establecido, con "Galeon_contract_not_set"
     /// @dev Controlar que el balance de Galeones del contrato despues de recibir los tokens sea igual
     /// al saldo antes de la transferencia mas los tokens recibidos, de lo contrario revertir con "Invalid_balance_after_claim"
     /// @dev Una vez recibida la transferencia de Galeones, dividir el monto entre los owners y sumar el monto particular de cada uno
@@ -116,11 +115,11 @@ contract OwnersContract is IOwnersContract {
     }
 
     /// @notice Permite a cada owner retirar los Galeones acumulados en su cuenta
-    /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
     /// @dev Revertir si el owner no tiene suficientes Galeones para retirar, con "Insufficient_balance"
     /// @param _amount La cantidad de Galeones a retirar
     function withdrawGaleons(uint256 _amount) external {
         require(isOwner(msg.sender), "Not_an_owner");
+        require(, message);
 
         // Logic to withdraw Galeons
     }
