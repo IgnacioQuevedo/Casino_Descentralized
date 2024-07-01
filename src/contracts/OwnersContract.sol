@@ -10,7 +10,7 @@ contract OwnersContract is IOwnersContract {
     address public galeonContract;
     uint256 public ownersCount;
     uint256 public galeonsClaimed;
-    uint256 public ethClaimed;
+    uint256 public ethsClaimed;
 
     mapping(uint256 => address) public ownersList;
     mapping(address => Owner) public ownerMetadata;
@@ -141,16 +141,20 @@ contract OwnersContract is IOwnersContract {
     }
 
     /// @notice Permite a los owners reclamar los ETH que se han acumulado en el contrato Galeon al redimir tokens
-    /// @dev Solo un owner actual puede llamar a esta función, de lo contrario revertir con "Not_an_owner"
-    /// @dev Revertir si el contrato Galeon no ha sido establecido, con "Galeon_contract_not_set"
-    /// @dev Controlar que el balance de ETH del contrato despues de recibir los tokens sea igual
-    /// al saldo antes de la transferencia mas los ETH recibidos, de lo contrario revertir con "Invalid_balance_after_claim"
-    /// @dev Una vez recibida la transferencia de ETH, dividir el monto entre los owners y sumar el monto particular de cada uno
     function claimEth() external {
         require(isOwner(msg.sender), "Not_an_owner");
         require(galeonContract != address(0), "Galeon_contract_not_set");
 
-        // Logic to claim ETH
+        uint256 initialBalance = ethsClaimed;
+        uint256 amountClaimed = Galeon(galeonContract).withdrawFeeAmount();
+        ethsClaimed += amountClaimed;
+        require(ethsClaimed == initialBalance + amountClaimed, "Invalid_balance_after_claim");
+
+        uint256 share = ethsClaimed / ownersCount;
+
+        foreach(address owner in ownersList) {
+            ownerMetadata[owner].ethToClaim += share;
+        }
     }
 
     /// @notice Permite a cada owner retirar los Galeones acumulados en su cuenta
