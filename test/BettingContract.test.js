@@ -181,4 +181,31 @@ describe("BettingContract Tests", function () {
       expect(epoch.bounty).to.equal(10);
     });
   });
+  describe("Bet with Wildcard Function", function () {
+    it("should revert if amount is less than minBetAmount", async function () {
+      await bettingContract.setMinBetAmount(2);
+      await expect(
+        bettingContract.connect(addr1).betWithWildcard(1, 1, 1)
+      ).to.be.revertedWith("Invalid_amount");
+    });
+    it("should revert if bettor's Galeon balance is less than amount", async function () {
+      await galeonContract.setMintPrice(1);
+      await galeonContract
+        .connect(addr1)
+        .mint(20, { value: ethers.utils.parseEther("200") });
+      await expect(
+        bettingContract.connect(addr1).betWithWildcard(40, 1, 1)
+      ).to.be.revertedWith("Insufficient_balance");
+    });
+    it("should revert if bettor's Galeon allowance to contract is less than amount", async function () {
+      await galeonContract.setMintPrice(1);
+      await galeonContract
+        .connect(addr1)
+        .mint(20, { value: ethers.utils.parseEther("200") });
+      await galeonContract.connect(addr1).approve(bettingContract.address, 1);
+      await expect(
+        bettingContract.connect(addr1).betWithWildcard(10, 1, 1)
+      ).to.be.revertedWith("Insufficient_allowance");
+    });
+  });
 });
