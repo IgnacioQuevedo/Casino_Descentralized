@@ -388,4 +388,34 @@ describe("BettingContract Tests", function () {
       expect(epoch.fee).to.equal(fee);
     });
   });
+  it("should revert if less than 24 hours have passed since the epoch started", async function () {
+    await expect(
+      bettingContract.setEpochResult(betEpoch, 1)
+    ).to.be.revertedWith("Invalid_betEpoch");
+  });
+  it("should revert if the result has already been set", async function () {
+    await ethers.provider.send("evm_increaseTime", [86400]); // Increase time by 24 hours
+    await ethers.provider.send("evm_mine");
+
+    await bettingContract.setEpochResult(0, 1);
+
+    await expect(bettingContract.setEpochResult(0, 1)).to.be.revertedWith(
+      "Result_already_set"
+    );
+  });
+  it("should update the total fee and bounty to collect correctly", async function () {
+    await ethers.provider.send("evm_increaseTime", [86400]);
+    await ethers.provider.send("evm_mine");
+
+    await bettingContract.setEpochResult(0, 1);
+
+    const fee = (await bettingContract.epochs(0)).fee;
+    const totalFee = await bettingContract.totalFee();
+    const bountyToCollect = await bettingContract.bountyToCollect();
+
+    expect(totalFee).to.equal(fee);
+    expect(bountyToCollect).to.equal(
+      (await bettingContract.epochs(0)).bounty - fee
+    );
+  });
 });
