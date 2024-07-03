@@ -251,4 +251,52 @@ describe("BettingContract Tests", function () {
       ).to.be.revertedWith("Bet_not_resolved");
     });
   });
+  describe("RedeemLostBetCertificate Function", function () {
+    it("should revert if the sender is not the owner of the bet certificate", async function () {
+      await galeonContract.setMintPrice(1);
+      await galeonContract
+        .connect(addr1)
+        .mint(20, { value: ethers.utils.parseEther("200") });
+      await galeonContract
+        .connect(addr1)
+        .approve(bettingContract.address, 10);
+      await bettingContract.connect(addr1).bet(5, 2);
+
+      betEpoch = await bettingContract.getBetEpoch();
+
+      await expect(
+        bettingContract.connect(addr2).redeemLostBetCertificate(1, 1)
+      ).to.be.revertedWith("Not_the_owner");
+    });
+
+    it("should revert if the bet is not resolved", async function () {
+      await galeonContract.setMintPrice(1);
+      await galeonContract
+        .connect(addr1)
+        .mint(20, { value: ethers.utils.parseEther("200") });
+      await galeonContract
+        .connect(addr1)
+        .approve(bettingContract.address, 10);
+      await bettingContract.connect(addr1).bet(5, 2);
+
+      await expect(
+        bettingContract.connect(addr1).redeemLostBetCertificate(1, 1)
+      ).to.be.revertedWith("Bet_not_resolved");
+    });
+
+    it("should revert if your bet was correct", async function () {
+      await galeonContract.setMintPrice(1);
+      await galeonContract
+        .connect(addr1)
+        .mint(20, { value: ethers.utils.parseEther("200") });
+      await galeonContract
+        .connect(addr1)
+        .approve(bettingContract.address, 10);
+      await bettingContract.connect(addr1).bet(5, 2);
+
+      await expect(
+        bettingContract.connect(addr1).redeemLostBetCertificate(1, 1)
+      ).to.be.revertedWith("Bet_not_resolved");
+    });
+  });
 });
