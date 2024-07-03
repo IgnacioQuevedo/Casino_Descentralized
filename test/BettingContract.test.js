@@ -208,4 +208,47 @@ describe("BettingContract Tests", function () {
       ).to.be.revertedWith("Insufficient_allowance");
     });
   });
+  describe("Redeem Win Bet Certificate Function", function () {
+    it("should revert if the sender is not the owner of the bet certificate", async function () {
+      betEpoch = await bettingContract.getBetEpoch();
+      await bettingContract.mintCertificateForTests(
+        addr2.address,
+        1,
+        betEpoch,
+        1
+      );
+      await expect(
+        bettingContract.connect(addr1).redeemWinBetCertificate(1)
+      ).to.be.revertedWith("Not_the_owner");
+    });
+    it("should revert if the bet certificate is not a win", async function () {
+      betEpoch = 0;
+      await bettingContract.setEpochResult(betEpoch, 2);
+      await bettingContract.mintCertificateForTests(
+        addr1.address,
+        1,
+        betEpoch,
+        2
+      );
+      await expect(
+        bettingContract.connect(addr1).redeemWinBetCertificate(1)
+      ).to.be.revertedWith("Your_bet_is_not_a_winner");
+    });
+    it("should revert if the bet epoch is not resolved", async function () {
+      betEpoch = 0;
+      let epoch = await bettingContract.epochs(betEpoch);
+      await bettingContract.setEpochResult(1, 2);
+      let epochAux = await bettingContract.epochs(1);
+      await bettingContract.setEpochResult(betEpoch, epoch.result);
+      await bettingContract.mintCertificateForTests(
+        addr1.address,
+        1,
+        betEpoch,
+        epochAux.result
+      );
+      await expect(
+        bettingContract.connect(addr1).redeemWinBetCertificate(1)
+      ).to.be.revertedWith("Bet_not_resolved");
+    });
+  });
 });
