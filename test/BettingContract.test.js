@@ -162,5 +162,23 @@ describe("BettingContract Tests", function () {
         "Insufficient_allowance"
       );
     });
+    it("should place bet correctly if conditions are met", async function () {
+      await galeonContract.setMintPrice(1);
+      await galeonContract
+        .connect(addr1)
+        .mint(20, { value: ethers.utils.parseEther("200") });
+      await galeonContract.connect(addr1).approve(bettingContract.address, 10);
+
+      await expect(bettingContract.connect(addr1).bet(10, 1))
+        .to.emit(bettingContract, "NewBet")
+        .withArgs(1, addr1.address, 10);
+
+      const bet = await bettingContract.bets(0);
+      expect(bet.amount).to.equal(10);
+      expect(bet.result).to.equal(1);
+
+      const epoch = await bettingContract.epochs(betEpoch);
+      expect(epoch.bounty).to.equal(10);
+    });
   });
 });
