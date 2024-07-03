@@ -435,4 +435,29 @@ describe("BettingContract Tests", function () {
       ).to.be.revertedWith("Invalid_mintprice");
     });
   });
+  describe("setCommissionFee Function", function () {
+    it("should set the commission fee correctly when called by an owner", async function () {
+      await bettingContract.connect(owner).setCommissionFee(500);
+      const fee = await bettingContract.commissionFee();
+      expect(fee).to.equal(500);
+    });
+    it("should revert if the commission fee is zero", async function () {
+      await expect(
+        bettingContract.connect(owner).setCommissionFee(0)
+      ).to.be.revertedWith("Invalid_commissionFee");
+    });
+    it("should revert if the commission fee is greater than MAX_COMISSION_FEE", async function () {
+      await expect(
+        bettingContract
+          .connect(owner)
+          .setCommissionFee(MAX_COMISSION_FEE + 1)
+      ).to.be.revertedWith("Invalid_commissionFee");
+    });
+
+    it("should revert if called by a non-owner", async function () {
+      await expect(
+        bettingContract.connect(addr1).setCommissionFee(500)
+      ).to.be.revertedWith("Not_authorized");
+    });
+  });
 });
