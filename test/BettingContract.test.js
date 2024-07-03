@@ -375,4 +375,17 @@ describe("BettingContract Tests", function () {
       ).to.be.revertedWith("Not_authorized");
     });
   });
+  describe("setEpochResult Function", function () {
+    it("should set the epoch result correctly", async function () {
+      await ethers.provider.send("evm_increaseTime", [86400]);
+
+      await bettingContract.setEpochResult(0, 1);
+
+      const epoch = await bettingContract.epochs(0);
+      expect(epoch.result).to.equal(1);
+
+      const fee = (epoch.bounty * commissionFee) / 10000;
+      expect(epoch.fee).to.equal(fee);
+    });
+  });
 });
