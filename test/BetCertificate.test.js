@@ -159,42 +159,42 @@ describe("BetCertificate", function () {
 
   describe("Reverts", function () {
     it("Should revert if minting from non-betting contract", async function () {
-      await expect(betCertificate.mint(addr1.address, 100, 1628502000, 1)).to.be.revertedWith("Only betting contract can mint");
+      await expect(betCertificate.mint(addr1.address, 100, 1628502000, 1)).to.be.revertedWith("Only_Betting_Contract");
     });
 
     it("Should revert if minting to address zero", async function () {
-      await expect(betCertificate.connect(bettingContract).mint(ethers.constants.AddressZero, 100, 1628502000, 1)).to.be.revertedWith("Invalid address");
+      await expect(betCertificate.connect(bettingContract).mint(ethers.constants.AddressZero, 100, 1628502000, 1)).to.be.revertedWith("Invalid_to");
     });
 
     it("Should revert if minting with amount zero", async function () {
-      await expect(betCertificate.connect(bettingContract).mint(addr1.address, 0, 1628502000, 1)).to.be.revertedWith("Invalid amount");
+      await expect(betCertificate.connect(bettingContract).mint(addr1.address, 0, 1628502000, 1)).to.be.revertedWith("Invalid_amount");
     });
 
     it("Should revert if minting with unresolved bet", async function () {
-      await expect(betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 0)).to.be.revertedWith("Bet not resolved");
+      await expect(betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 0)).to.be.revertedWith("Bet_not_resolved");
     });
 
     it("Should revert if transferring from non-owner", async function () {
       await betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 1);
-      await expect(betCertificate.connect(addr2).transfer(addr1.address, 1)).to.be.revertedWith("Caller is not the owner");
+      await expect(betCertificate.connect(addr2).transfer(addr1.address, 1)).to.be.revertedWith("Not_the_owner");
     });
 
     it("Should revert if transferring to address zero", async function () {
       await betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 1);
-      await expect(betCertificate.connect(addr1).transfer(ethers.constants.AddressZero, 1)).to.be.revertedWith("Invalid address");
+      await expect(betCertificate.connect(addr1).transfer(ethers.constants.AddressZero, 1)).to.be.revertedWith("Invalid_to");
     });
 
     it("Should revert if approving invalid token ID", async function () {
-      await expect(betCertificate.connect(addr1).approve(addr2.address, 2)).to.be.revertedWith("Invalid token ID");
+      await expect(betCertificate.connect(addr1).approve(addr2.address, 2)).to.be.revertedWith("Invalid_tokenId");
     });
 
     it("Should revert if burning by non-betting contract", async function () {
       await betCertificate.connect(bettingContract).mint(addr1.address, 100, 1628502000, 1);
-      await expect(betCertificate.burn(1)).to.be.revertedWith("Only betting contract can burn");
+      await expect(betCertificate.burn(1)).to.be.revertedWith("Only_Betting_Contract");
     });
 
     it("Should revert if burning invalid token ID", async function () {
-      await expect(betCertificate.connect(bettingContract).burn(2)).to.be.revertedWith("Invalid token ID");
+      await expect(betCertificate.connect(bettingContract).burn(2)).to.be.revertedWith("Invalid_tokenId");
     });
   });
 });

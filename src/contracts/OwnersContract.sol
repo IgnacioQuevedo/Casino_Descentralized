@@ -11,4 +11,9 @@ contract OwnersContract {
     function isOwner(address _owner) public view returns (bool) {
         return owners[_owner];
     }
+
+    function addOwner(address _owner) external {
+        owners[_owner] = true;
+    }
+
 }
