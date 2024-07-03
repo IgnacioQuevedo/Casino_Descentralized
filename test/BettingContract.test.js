@@ -356,4 +356,12 @@ describe("BettingContract Tests", function () {
       ).to.be.revertedWith("Invalid_wildcardContract");
     });
   });
+  describe("setMintBetAmount Function", function () {
+    it("should set the minBetAmount if the caller is an owner", async function () {
+      await ownersContract.addOwner(owner.address);
+      await bettingContract.connect(owner).setMinBetAmount(1);
+      const result = await bettingContract.minBetAmount();
+      expect(result).to.be.equal(1);
+    });
+  });
 });
