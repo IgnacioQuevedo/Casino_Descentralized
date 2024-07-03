@@ -99,4 +99,11 @@ describe("BettingContract Tests", function () {
       ).to.be.revertedWith("Invalid_ownersContract");
     });
   });
+  describe("Getters", function () {
+    it("should return the correct Galeon contract address", async function () {
+      expect(await bettingContract.galeonContract()).to.equal(
+        galeonContract.address
+      );
+    });
+  });
 });
