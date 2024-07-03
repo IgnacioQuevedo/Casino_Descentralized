@@ -132,5 +132,8 @@ describe("BettingContract Tests", function () {
     it("should return the correct commission fee", async function () {
       expect(await bettingContract.commissionFee()).to.equal(commissionFee);
     });
+    it("should return the correct bet epoch", async function () {
+      expect(await bettingContract.getBetEpoch()).to.equal(betEpoch);
+    });
   });
 });
