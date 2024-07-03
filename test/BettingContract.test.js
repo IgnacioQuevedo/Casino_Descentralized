@@ -123,5 +123,11 @@ describe("BettingContract Tests", function () {
     it("should return the correct minimum bet amount", async function () {
       expect(await bettingContract.minBetAmount()).to.equal(minBetAmount);
     });
+    it("should return the correct total fee", async function () {
+      expect(await bettingContract.totalFee()).to.equal(fee);
+    });
+    it("should return the correct bounty to collect", async function () {
+      expect(await bettingContract.bountyToCollect()).to.equal(bounty);
+    });
   });
 });
