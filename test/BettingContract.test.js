@@ -363,5 +363,16 @@ describe("BettingContract Tests", function () {
       const result = await bettingContract.minBetAmount();
       expect(result).to.be.equal(1);
     });
+    it("should revert if the minBetAmount is zero", async function () {
+      await expect(bettingContract.setMinBetAmount(0)).to.be.revertedWith(
+        "Invalid_minBetAmount"
+      );
+    });
+
+    it("should revert if the caller is not an owner", async function () {
+      await expect(
+        bettingContract.connect(nonOwner).setMinBetAmount(1)
+      ).to.be.revertedWith("Not_authorized");
+    });
   });
 });
