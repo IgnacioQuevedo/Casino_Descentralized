@@ -299,4 +299,61 @@ describe("BettingContract Tests", function () {
       ).to.be.revertedWith("Bet_not_resolved");
     });
   });
+  describe("setTokenContracts Function", function () {
+    it("should set the token contracts correctly", async function () {
+      await bettingContract.setTokenContracts(
+        galeonContract.address,
+        betCertificateContract.address,
+        wildcardContract.address
+      );
+
+      expect(await bettingContract.galeonContract()).to.equal(
+        galeonContract.address
+      );
+      expect(await bettingContract.betCertificateContract()).to.equal(
+        betCertificateContract.address
+      );
+      expect(await bettingContract.wildcardContract()).to.equal(
+        wildcardContract.address
+      );
+    });
+    it("should revert if the caller is not an owner", async function () {
+      await expect(
+        bettingContract
+          .connect(addr1)
+          .setTokenContracts(
+            galeonContract.address,
+            betCertificateContract.address,
+            wildcardContract.address
+          )
+      ).to.be.revertedWith("Not_authorized");
+    });
+    it("should revert if the galeon contract address is invalid", async function () {
+      await expect(
+        bettingContract.setTokenContracts(
+          ethers.constants.AddressZero,
+          betCertificateContract.address,
+          wildcardContract.address
+        )
+      ).to.be.revertedWith("Invalid_galeonContract");
+    });
+    it("should revert if the bet certificate contract address is invalid", async function () {
+      await expect(
+        bettingContract.setTokenContracts(
+          galeonContract.address,
+          ethers.constants.AddressZero,
+          wildcardContract.address
+        )
+      ).to.be.revertedWith("Invalid_betCertificateContract");
+    });
+    it("should revert if the wildcard contract address is invalid", async function () {
+      await expect(
+        bettingContract.setTokenContracts(
+          galeonContract.address,
+          betCertificateContract.address,
+          ethers.constants.AddressZero
+        )
+      ).to.be.revertedWith("Invalid_wildcardContract");
+    });
+  });
 });
