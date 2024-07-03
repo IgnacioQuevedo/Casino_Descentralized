@@ -418,4 +418,21 @@ describe("BettingContract Tests", function () {
       (await bettingContract.epochs(0)).bounty - fee
     );
   });
+  describe("setMintPrice Function", function () {
+    it("should set the mint price if the mint price is greater than zero", async function () {
+      const wildcardType = 1;
+      const mintPriceToSet = 10;
+      await bettingContract.setMintPrice(wildcardType, mintPriceToSet);
+
+      const result = await wildcardContract.mintPrice(wildcardType);
+      await expect(result).to.be.equal(mintPriceToSet);
+    });
+
+    it("should revert if the mint price is zero", async function () {
+      const wildcardType = 1;
+      await expect(
+        bettingContract.setMintPrice(wildcardType, 0)
+      ).to.be.revertedWith("Invalid_mintprice");
+    });
+  });
 });
