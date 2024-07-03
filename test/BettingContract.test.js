@@ -115,5 +115,10 @@ describe("BettingContract Tests", function () {
         betCertificateContract.address
       );
     });
+    it("should return the correct OwnersContract address", async function () {
+      expect(await bettingContract.ownersContract()).to.equal(
+        ownersContract.address
+      );
+    });
   });
 });
