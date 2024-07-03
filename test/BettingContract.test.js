@@ -120,5 +120,8 @@ describe("BettingContract Tests", function () {
         ownersContract.address
       );
     });
+    it("should return the correct minimum bet amount", async function () {
+      expect(await bettingContract.minBetAmount()).to.equal(minBetAmount);
+    });
   });
 });
