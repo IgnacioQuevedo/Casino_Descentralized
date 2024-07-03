@@ -257,9 +257,7 @@ describe("BettingContract Tests", function () {
       await galeonContract
         .connect(addr1)
         .mint(20, { value: ethers.utils.parseEther("200") });
-      await galeonContract
-        .connect(addr1)
-        .approve(bettingContract.address, 10);
+      await galeonContract.connect(addr1).approve(bettingContract.address, 10);
       await bettingContract.connect(addr1).bet(5, 2);
 
       betEpoch = await bettingContract.getBetEpoch();
@@ -274,9 +272,7 @@ describe("BettingContract Tests", function () {
       await galeonContract
         .connect(addr1)
         .mint(20, { value: ethers.utils.parseEther("200") });
-      await galeonContract
-        .connect(addr1)
-        .approve(bettingContract.address, 10);
+      await galeonContract.connect(addr1).approve(bettingContract.address, 10);
       await bettingContract.connect(addr1).bet(5, 2);
 
       await expect(
@@ -289,9 +285,7 @@ describe("BettingContract Tests", function () {
       await galeonContract
         .connect(addr1)
         .mint(20, { value: ethers.utils.parseEther("200") });
-      await galeonContract
-        .connect(addr1)
-        .approve(bettingContract.address, 10);
+      await galeonContract.connect(addr1).approve(bettingContract.address, 10);
       await bettingContract.connect(addr1).bet(5, 2);
 
       await expect(
@@ -448,15 +442,26 @@ describe("BettingContract Tests", function () {
     });
     it("should revert if the commission fee is greater than MAX_COMISSION_FEE", async function () {
       await expect(
-        bettingContract
-          .connect(owner)
-          .setCommissionFee(MAX_COMISSION_FEE + 1)
+        bettingContract.connect(owner).setCommissionFee(MAX_COMISSION_FEE + 1)
       ).to.be.revertedWith("Invalid_commissionFee");
     });
 
     it("should revert if called by a non-owner", async function () {
       await expect(
         bettingContract.connect(addr1).setCommissionFee(500)
+      ).to.be.revertedWith("Not_authorized");
+    });
+  });
+  describe("claimGaleons Function", function () {
+    it("should revert if there are no fees to claim", async function () {
+      await expect(
+        bettingContract.connect(owner).claimGaleons()
+      ).to.be.revertedWith("No_fees_to_claim");
+    });
+
+    it("should revert if called by a non-owner", async function () {
+      await expect(
+        bettingContract.connect(addr1).claimGaleons()
       ).to.be.revertedWith("Not_authorized");
     });
   });
