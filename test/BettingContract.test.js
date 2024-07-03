@@ -105,10 +105,15 @@ describe("BettingContract Tests", function () {
         galeonContract.address
       );
     });
-      it("should return the correct Wildcard contract address", async function () {
-        expect(await bettingContract.wildcardContract()).to.equal(
-          wildcardContract.address
-        );
-      });
+    it("should return the correct Wildcard contract address", async function () {
+      expect(await bettingContract.wildcardContract()).to.equal(
+        wildcardContract.address
+      );
+    });
+    it("should return the correct BetCertificate contract address", async function () {
+      expect(await bettingContract.betCertificateContract()).to.equal(
+        betCertificateContract.address
+      );
     });
   });
+});
