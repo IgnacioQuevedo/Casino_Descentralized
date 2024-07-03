@@ -12,7 +12,7 @@ contract BetCertificate is IBetCertificate {
 
     uint256 private _currentTokenID;
     mapping(address => uint256) public balances;
-    mapping(uint256 => address) private _owners;
+    mapping(uint256 => address) private _owner;
     mapping(uint256 => address) public allowance;
     mapping(address => mapping(address => bool)) public operator;
     mapping(uint256 => BetMetadata) public betMetadata;
@@ -28,24 +28,24 @@ contract BetCertificate is IBetCertificate {
     }
 
     function ownerOf(uint256 _tokenId) public view returns (address) {
-        address owner = _owners[_tokenId];
+        address owner = _owner[_tokenId];
         require(owner != address(0), "Invalid token ID");
         return owner;
     }
 
     function mint(address _to, uint256 _amount, uint256 _epoch, EpochResult _result
     ) external override returns (uint256) {
-        require(msg.sender == bettingContract, "Only betting contract can mint");
-        require(_to != address(0), "Invalid address");
-        require(_amount > 0, "Invalid amount");
-        require(_result != EpochResult.Pending, "Bet not resolved");
+        require(msg.sender == bettingContract, "Only_Betting_Contract");
+        require(_to != address(0), "Invalid_to");
+        require(_amount > 0, "Invalid_amount");
+        require(_result != EpochResult.Pending, "Bet_not_resolved");
 
         _currentTokenID++;
         uint256 newTokenId = _currentTokenID;
         totalSupply++;
 
         balances[_to] += 1;
-        _owners[newTokenId] = _to;
+        _owner[newTokenId] = _to;
 
         betMetadata[newTokenId] = BetMetadata({
             epoch: _epoch,
@@ -65,7 +65,7 @@ contract BetCertificate is IBetCertificate {
 
         balances[owner] -= 1;
         balances[_to] += 1;
-        _owners[_tokenId] = _to;
+        _owner[_tokenId] = _to;
 
         emit Transfer(owner, _to, _tokenId);
     }
@@ -91,7 +91,7 @@ contract BetCertificate is IBetCertificate {
 
         balances[owner] -= 1;
         totalSupply--;
-        delete _owners[_tokenId];
+        delete _owner[_tokenId];
         delete betMetadata[_tokenId];
 
         emit Transfer(owner, address(0), _tokenId);

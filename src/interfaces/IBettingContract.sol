@@ -7,7 +7,6 @@ import "src/interfaces/IWildcard.sol";
 import "src/interfaces/IBetCertificate.sol";
 import "src/interfaces/IOwnersContract.sol";
 
-
 // Contrato de apuestas
 interface IBettingContract is IBet {
 

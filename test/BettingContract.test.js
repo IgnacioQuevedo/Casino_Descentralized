@@ -1,0 +1,102 @@
+const { ethers } = require("hardhat");
+const { expect } = require("chai");
+
+describe("BettingContract Tests", function () {
+  let BettingContract, bettingContract;
+  let Galeon, galeonContract;
+  let Wildcard, wildcardContract;
+  let BetCertificate, betCertificateContract;
+  let OwnersContract, ownersContract;
+  let owner, addr1, addr2, nonOwner;
+  const commissionFee = 500;
+  const minBetAmount = 2;
+  const tokenURI = "https://example.com/token/";
+  const mintPrice = 1;
+  let betEpoch;
+  const fee = 0;
+  const bounty = 0;
+  const MAX_COMISSION_FEE = 700;
+
+  beforeEach(async function () {
+    [owner, addr1, addr2, nonOwner] = await ethers.getSigners();
+
+    OwnersContract = await ethers.getContractFactory("OwnersContract");
+    ownersContract = await OwnersContract.deploy();
+    await ownersContract.deployed();
+
+    Galeon = await ethers.getContractFactory("Galeon");
+    galeonContract = await Galeon.deploy(
+      "Galeon",
+      "GAL",
+      ownersContract.address
+    );
+    await galeonContract.deployed();
+
+    await galeonContract.setMintPrice(mintPrice);
+
+    BettingContract = await ethers.getContractFactory("BettingContract");
+    bettingContract = await BettingContract.deploy(
+      commissionFee,
+      ownersContract.address
+    );
+    await bettingContract.deployed();
+
+    Wildcard = await ethers.getContractFactory("Wildcard");
+    wildcardContract = await Wildcard.deploy(
+      "Wildcard",
+      "WLD",
+      tokenURI,
+      bettingContract.address
+    );
+    await wildcardContract.deployed();
+
+    BetCertificate = await ethers.getContractFactory("BetCertificate");
+    betCertificateContract = await BetCertificate.deploy(
+      "BetCertificate",
+      "BETC",
+      tokenURI,
+      bettingContract.address
+    );
+    await betCertificateContract.deployed();
+
+    await bettingContract.setTokenContracts(
+      galeonContract.address,
+      betCertificateContract.address,
+      wildcardContract.address
+    );
+    await bettingContract.setMinBetAmount(minBetAmount);
+
+    betEpoch = await bettingContract.getBetEpoch();
+  });
+
+  describe("Deployment", function () {
+    it("Should deploy with correct values", async function () {
+      expect(await bettingContract.commissionFee()).to.equal(commissionFee);
+      expect(await bettingContract.minBetAmount()).to.equal(minBetAmount);
+      expect(await bettingContract.ownersContract()).to.equal(
+        ownersContract.address
+      );
+    });
+
+    it("Should not deploy with invalid commission fee", async function () {
+      const BettingContractInvalid = await ethers.getContractFactory(
+        "BettingContract"
+      );
+      await expect(
+        BettingContractInvalid.deploy(800, ownersContract.address)
+      ).to.be.revertedWith("Invalid_commissionFee");
+    });
+
+    it("Should not deploy with invalid owners contract address", async function () {
+      const BettingContractInvalid = await ethers.getContractFactory(
+        "BettingContract"
+      );
+      await expect(
+        BettingContractInvalid.deploy(
+          commissionFee,
+          ethers.constants.AddressZero
+        )
+      ).to.be.revertedWith("Invalid_ownersContract");
+    });
+  });
+});

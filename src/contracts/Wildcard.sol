@@ -72,9 +72,7 @@ contract Wildcard is IWildcard {
         return _mintPrice[_WildcardType];
     }
 
-    function setMintPrice(
-        WildcardType _WildcardType,
-        uint256 _mintprice
+    function setMintPrice(WildcardType _WildcardType, uint256 _mintprice
     ) external override {
         require(msg.sender == bettingContract, "Only_Betting_Contract");
         require(
