@@ -31,6 +31,26 @@ const galeonContractAbi = [
   'function setWithrawFee(uint256 _fee) external',
   'function withdrawFeeAmount() external returns (uint256 _feeAmount)',
 ];
+const wildcardContractAbi = [
+  'function balanceOf(address _owner) external view override returns (uint256)',
+  'function ownerOf(uint256 _tokenId) public view returns (address)',
+  'function getMetadata(uint256 _tokenId) external view override returns (WildcardMetadata memory)',
+  'function mintPrice(WildcardType _WildcardType) external view override returns (uint256)',
+  'function setMintPrice(WildcardType _WildcardType, uint256 _mintprice) external override',
+  'function safeTransfer(address _to, uint256 _tokenId) external override',
+  'function safeTransferFrom(address _from,address _to,uint256 _tokenId) external override',
+  'function approve(address _approved, uint256 _tokenId) external override',
+  'function setApprovalForAll(address _operator,bool _approved) external override',
+  'function mint(address _to,uint256 _betId,WildcardType _wildcardType) external override',
+  'function burn(uint256 _tokenId) external override',
+  'function transfer(address _to, uint256 _tokenId) public',
+  'function currentTokenID() external view override returns (uint256)',
+  'function allowance(uint256 _tokenId) external view returns (address)',
+  'function getWildcardTypes() external pure returns (WildcardType[] memory)',
+  'function getApproved(uint256 tokenId) public view returns (address)',
+  'function _exists(uint256 tokenId) internal view returns (bool)',
+  'function isApprovedForAll(address owner,address newOperator) public view returns (bool)',
+];
 
 @Component({
   selector: 'app-root',
@@ -47,6 +67,7 @@ export class AppComponent {
   ERC20Contract: any | null = null;
   ERC721Contract: any | null = null;
   galeonContract: any | null = null;
+  wildcardContract: any | null = null;
 
   async connectWallet() {
     await provider.send('eth_requestAccounts', []);
@@ -70,6 +91,12 @@ export class AppComponent {
     this.galeonContract = new ethers.Contract(
       '0x40e543cb946cd44abcad36281851a9fdd74e8f50',
       galeonContractAbi,
+      signer
+    );
+
+    this.wildcardContract = new ethers.Contract(
+      '0x40e543cb946cd44abcad36281851a9fdd74e8f50',
+      wildcardContractAbi,
       signer
     );
   }
