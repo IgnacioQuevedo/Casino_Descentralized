@@ -210,7 +210,9 @@ describe("OwnersContract Tests", function () {
             await expect(ownersContract.connect(nonOwner).claimEth()).to.be.revertedWith("Not_an_owner");
         });
 
-     
+        it("Should revert if galeon contract is not set", async function () {
+            await expect(ownersContract.connect(owner).claimEth()).to.be.revertedWith("Galeon_contract_not_set");
+        });
     });
 
 
