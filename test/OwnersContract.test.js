@@ -181,7 +181,10 @@ describe("OwnersContract Tests", function () {
                 .to.be.revertedWith("Invalid_contract");
         });
 
-  
+        it("Should set the betting contract successfully", async function () {
+            await ownersContract.connect(owner).setBettingContract(bettingContract.address);
+            expect(await ownersContract.bettingContract()).to.equal(bettingContract.address);
+        });
     });
 
 
