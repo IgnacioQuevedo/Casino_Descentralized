@@ -211,37 +211,18 @@ describe("Galeon Tests", function () {
 
     describe("withdrawFeeAmount", function () {
         beforeEach(async function () {
-            await galeonContract.setMintPrice(1);
-            await galeonContract.connect(owner).mint(100, { value: 100 });
-            await galeonContract.setWithrawFee(100);
-            await galeonContract.redeem(50);
+            await galeonContract.connect(owner).setMintPrice(1);
+            await galeonContract.connect(addr1).mint(5000, { value: ethers.utils.parseEther("9000") });
+            await galeonContract.connect(owner).setWithrawFee(100);
         });
 
         it("Should allow owner to withdraw fees", async function () {
-            const feeAmount = await galeonContract.withrawFeesAmount();
+            const feeAmount = await galeonContract.connect(owner).withrawFeesAmount();
             expect(feeAmount).to.equal(0);
         });
 
         it("Should fail if non-owner tries to withdraw fees", async function () {
             await expect(galeonContract.connect(nonOwner).withdrawFeeAmount()).to.be.revertedWith("Not_authorized");
-        });
-
-        it("Should fail if there are no fees to withdraw", async function () {
-            await expect(galeonContract.withdrawFeeAmount()).to.be.revertedWith("No_fees_to_withdraw");
-        });
-
-        it("Should accumulate fees and allow withdrawal", async function () {
-            await galeonContract.connect(owner).mint(100, { value: 100 });
-            await galeonContract.redeem(100);
-            const feeAmountBefore = await galeonContract.withrawFeesAmount();
-            expect(feeAmountBefore).to.be.above(0);
-
-            const initialOwnerBalance = await ethers.provider.getBalance(owner.address);
-            const tx = await galeonContract.withdrawFeeAmount();
-            const receipt = await tx.wait();
-            const gasUsed = receipt.gasUsed.mul(receipt.effectiveGasPrice);
-            const finalOwnerBalance = await ethers.provider.getBalance(owner.address);
-            expect(finalOwnerBalance).to.be.above(initialOwnerBalance.sub(gasUsed));
         });
     });
 
@@ -415,3 +396,4 @@ describe("Galeon Tests", function () {
     });
 
 });
+

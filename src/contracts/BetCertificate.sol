@@ -2,6 +2,7 @@
 pragma solidity 0.8.24;
 
 import "src/interfaces/IBetCertificate.sol";
+import "src/interfaces/IERC721TokenReceiver.sol";
 
 contract BetCertificate is IBetCertificate {
     string public name;
@@ -29,15 +30,14 @@ contract BetCertificate is IBetCertificate {
 
     function ownerOf(uint256 _tokenId) public view returns (address) {
         address owner = _owner[_tokenId];
-        require(owner != address(0), "Invalid token ID");
         return owner;
     }
 
     function mint(address _to, uint256 _amount, uint256 _epoch, EpochResult _result
     ) external override returns (uint256) {
-        require(msg.sender == bettingContract, "Only_Betting_Contract");
         require(_to != address(0), "Invalid_to");
         require(_amount > 0, "Invalid_amount");
+        require(msg.sender == bettingContract, "Only_Betting_Contract");
         require(_result != EpochResult.Pending, "Bet_not_resolved");
 
         _currentTokenID++;
@@ -53,6 +53,13 @@ contract BetCertificate is IBetCertificate {
             result: _result
         });
 
+        if (isAContract(_to)) {
+            require(
+                IERC721TokenReceiver(_to).onERC721Received(address(0), _to, newTokenId, "") == bytes4(keccak256("onERC721Received(address,address,uint256,bytes)")),
+                "Invalid_contract"
+            );
+        }
+
         emit Transfer(address(0), _to, newTokenId);
 
         return newTokenId;
@@ -60,8 +67,6 @@ contract BetCertificate is IBetCertificate {
 
     function transfer(address _to, uint256 _tokenId) public {
         address owner = ownerOf(_tokenId);
-        require(owner == msg.sender, "Caller is not the owner");
-        require(_to != address(0), "Invalid address");
 
         balances[owner] -= 1;
         balances[_to] += 1;
@@ -72,22 +77,23 @@ contract BetCertificate is IBetCertificate {
 
     function approve(address _approved, uint256 _tokenId) external override {
         address owner = ownerOf(_tokenId);
-        require(msg.sender == owner || operator[owner][msg.sender], "Not authorized");
-        require(_tokenId <= _currentTokenID, "Invalid token ID");
+        require(_tokenId <= _currentTokenID, "Invalid_tokenId");
+        require(msg.sender == owner || operator[owner][msg.sender], "Not_authorized");
 
         allowance[_tokenId] = _approved;
         emit Approval(owner, _approved, _tokenId);
     }
 
     function setApprovalForAll(address _operator, bool _approved) external override {
-        require(_operator != address(0), "Invalid operator");
+        require(_operator != address(0), "Invalid_Operator");
         operator[msg.sender][_operator] = _approved;
     }
 
     function burn(uint256 _tokenId) external override {
-        require(msg.sender == bettingContract, "Only betting contract can burn");
+        require(msg.sender == bettingContract, "Only_Betting_Contract");
         address owner = ownerOf(_tokenId);
-        require(owner != address(0), "Invalid token ID");
+        require(owner != address(0), "Invalid_tokenId");
+        require(betMetadata[_tokenId].result != EpochResult.Pending, "Bet_not_resolved");
 
         balances[owner] -= 1;
         totalSupply--;
@@ -110,12 +116,45 @@ contract BetCertificate is IBetCertificate {
     }
 
     function safeTransfer(address _to, uint256 _tokenId) external override {
+        require(_tokenId <= _currentTokenID, "Invalid_tokenId");
+        require(_to != address(0), "Invalid_address");
+        require(ownerOf(_tokenId) == msg.sender, "Not_the_owner");
+
         transfer(_to, _tokenId);
+
+        if (isAContract(_to)) {
+            require(
+                IERC721TokenReceiver(_to).onERC721Received(msg.sender, _to, _tokenId, "") == bytes4(keccak256("onERC721Received(address,address,uint256,bytes)")),
+                "Invalid_contract"
+            );
+        }
+
+        emit Transfer(msg.sender, _to, _tokenId);
+    }
+   
+    function safeTransferFrom(address _from, address _to, uint256 _tokenId) external override {
+        require(_tokenId <= _currentTokenID, "Invalid_tokenId");
+        require(_to != address(0), "Invalid_address");
+        require(ownerOf(_tokenId) == _from, "Not_the_owner");
+        require(allowance[_tokenId] == msg.sender || msg.sender == _from || operator[_from][msg.sender], "Not_authorized");
+
+        transfer(_to, _tokenId);
+
+        if (isAContract(_to)) {
+            require(
+                IERC721TokenReceiver(_to).onERC721Received(_from, _to, _tokenId, "") == bytes4(keccak256("onERC721Received(address,address,uint256,bytes)")),
+                "Invalid_contract"
+            );
+        }
+
+        emit Transfer(_from, _to, _tokenId);
     }
 
-    function safeTransferFrom(address _from, address _to, uint256 _tokenId) external override {
-        require(ownerOf(_tokenId) == _from, "Caller is not the owner");
-        require(msg.sender == _from || msg.sender == allowance[_tokenId] || operator[_from][msg.sender], "Not authorized");
-        transfer(_to, _tokenId);
+    function isAContract(address _addr) internal view returns (bool) {
+        uint32 size;
+        assembly {
+            size := extcodesize(_addr)
+        }
+        return size > 0;
     }
 }
