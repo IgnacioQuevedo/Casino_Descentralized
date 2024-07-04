@@ -169,6 +169,14 @@ describe("OwnersContract Tests", function () {
         it("Should revert if non-owner tries to set the betting contract", async function () {
             await expect(ownersContract.connect(nonOwner).setBettingContract(bettingContract.address)).to.be.revertedWith("Not_an_owner");
         });
+
+        it("Should revert if setting an invalid address", async function () {
+            await expect(
+                ownersContract.connect(owner).setBettingContract(ethers.constants.AddressZero)
+            ).to.be.revertedWith("Invalid_address");
+        });
+
+ 
     });
 
 
