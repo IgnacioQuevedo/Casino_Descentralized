@@ -10,6 +10,16 @@ const provider = new ethers.providers.Web3Provider(window.ethereum);
 const contractAbi = [
   'function price() external pure returns(uint256)',
   'function mint(address _recipient) external payable',
+  'function ownerOf(uint256 _tokenId) public view returns (address)',
+  'function transfer(address _to, uint256 _tokenId) public',
+  'function approve(address _approved, uint256 _tokenId) external override',
+  'function setApprovalForAll(address _operator, bool _approved) external override',
+  'function burn(uint256 _tokenId) external override',
+  'function currentTokenID() external view override returns (uint256)',
+  'function balanceOf(address _owner) external view override returns (uint256)',
+  'function getBetMetadata(uint256 _tokenId) external view override returns (BetMetadata memory)',
+  'function safeTransfer(address _to, uint256 _tokenId) external override',
+  'function safeTransferFrom(address _from, address _to, uint256 _tokenId) external override',
 ];
 
 @Component({
