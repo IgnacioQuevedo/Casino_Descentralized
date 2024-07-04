@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 
-// Importar Ethers
 import { ethers } from 'ethers';
 declare global {
   interface Window {
@@ -28,15 +27,12 @@ export class AppComponent {
   ERC20Contract: any | null = null;
 
   async connectWallet() {
-    // Conectar nuestra wallet
     await provider.send('eth_requestAccounts', []);
 
-    // Obtener signer (nuestra wallet)
     const signer = provider.getSigner();
     this.address = await signer.getAddress();
     this.isConnected = true;
 
-    // Creamos el contrato en base a la dirección, ABI y el signer
     this.ERC20Contract = new ethers.Contract(
       '0x40e543cb946cd44abcad36281851a9fdd74e8f50',
       contractAbi,
