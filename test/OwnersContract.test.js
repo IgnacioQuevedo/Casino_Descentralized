@@ -241,6 +241,25 @@ describe("OwnersContract Tests", function () {
 
             await expect(ownersContract.connect(owner).withdrawEth(100)).to.be.revertedWith("Insufficient_balance");
         });
+        
+        it("Should allow owner to withdraw ethers successfully", async function () {
+            const amountToSend = ethers.utils.parseEther("3000");
+            await owner.sendTransaction({ to: ownersContract.address, value: amountToSend });
+
+            await ownersContract.updateBalances(owner.address, 0, 100);
+            const initialBalance = await ethers.provider.getBalance(owner.address);
+            const initialEthsOfOwnerAllowedToWithdraw = (await ownersContract.getOwner(owner.address)).ethToClaim;
+
+            const tx = await ownersContract.connect(owner).withdrawEth(50);
+            const receipt = await tx.wait();
+            const gasUsed = receipt.gasUsed.mul(receipt.effectiveGasPrice);
+
+            const remainingEthsOfOwnerAllowedToWithdraw = (await ownersContract.getOwner(owner.address)).ethToClaim;
+
+            expect(initialEthsOfOwnerAllowedToWithdraw).to.be.greaterThan(remainingEthsOfOwnerAllowedToWithdraw);
+
+            expect(await ethers.provider.getBalance(owner.address)).to.be.above(initialBalance.sub(gasUsed));
+        });
     });
 
 
