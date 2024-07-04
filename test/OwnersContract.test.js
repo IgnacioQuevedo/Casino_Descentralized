@@ -193,7 +193,11 @@ describe("OwnersContract Tests", function () {
             await expect(ownersContract.connect(nonOwner).claimGaleons()).to.be.revertedWith("Not_an_owner");
         });
 
-        
+        it("Should revert if betting contract is not set", async function () {
+            await expect(ownersContract.claimGaleons()).to.be.revertedWith("Betting_contract_not_set");
+        });
+
+
     });
 
 
