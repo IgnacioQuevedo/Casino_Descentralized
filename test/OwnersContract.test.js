@@ -81,19 +81,16 @@ describe("OwnersContract Tests", function () {
         it("Balances should be equals as before adding a new owner", async function () {
             const initialGaleonsClaimed = await ownersContract.galeonsClaimed();
             const initialEthsClaimed = await ownersContract.ethsClaimed();
-    
+
             const initialOwnersCount = await ownersContract.ownersCount();
-    
+
             await ownersContract.addOwner(nonOwner.address);
             const newOwnersCount = await ownersContract.ownersCount();
 
-            expect(initialOwnersCount).to.be.equal(newOwnersCount -1);
+            expect(initialOwnersCount).to.be.equal(newOwnersCount - 1);
             expect(initialGaleonsClaimed).to.be.equal(await ownersContract.galeonsClaimed());
             expect(initialEthsClaimed).to.be.equal(await ownersContract.ethsClaimed());
         });
-        
-
-
 
     });
 
@@ -111,7 +108,7 @@ describe("OwnersContract Tests", function () {
 
             const [, , , , newOwner] = await ethers.getSigners();
             await ownersContract.addOwner(newOwner.address);
-            
+
             await ownersContract.removeOwner(newOwner.address);
             expect(await ownersContract.isOwner(newOwner.address)).to.be.false;
             expect(await ownersContract.ownersCount()).to.be.equal(1);
@@ -131,7 +128,7 @@ describe("OwnersContract Tests", function () {
             await ownersContract.connect(owner).addOwner(newOwner.address);
 
             await ownersContract.updateBalances(newOwner.address, 100, 200);
-            
+
             await ownersContract.removeOwner(newOwner.address);
             let ownerData = await ownersContract.getOwner(newOwner.address);
             expect(await ownersContract.isOwner(newOwner.address)).to.be.false;
@@ -143,9 +140,20 @@ describe("OwnersContract Tests", function () {
             expect(ownerData.galeonsToClaim).to.be.equal(100);
             expect(ownerData.ethToClaim).to.be.equal(200);
         });
-        
 
-        //Update balance tests missing
+        it("Should remove an owner with positive balances correctly", async function () {
+            const [, , , , newOwner] = await ethers.getSigners();
+            await ownersContract.addOwner(newOwner.address);
+            await ownersContract.updateBalances(newOwner.address, 50, 75);
+
+            await ownersContract.removeOwner(newOwner.address);
+            const ownerData = await ownersContract.getOwner(newOwner.address);
+            expect(ownerData.galeonsToClaim).to.be.equal(50);
+            expect(ownerData.ethToClaim).to.be.equal(75);
+        });
+
+
+
     });
 });
 
