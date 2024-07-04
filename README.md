@@ -29,13 +29,14 @@ Primero de todo nos debemos clonar el repositorio localmente con el comando git 
 
 ## Pasos para hacer el deploy del proyecto
 
+Para el deploy del proyecto debemos crear un archivo .env donde debemos definir nuestras sepolia accesspoint url, account address de spolia y la private key de la misma. Luego en el script de deploy.js debemos configurar lo mismo que tenemos en los tests de deploy donde tenemos que crear una instancia del contrato a deployar y llamar a la fabrica de contratos con el path del mismo que es donde lo tenemos ubicado en nuestro proyecto en la carpeta contracts, tambien le pasamos el signer que debemos definir antes llamando a ethers.getSigners().
+
 ## Requerimientos no cumplidos
 
 El requerimiento no cumplido fue la implementacion del requiere que declara que se debe de revertir si el periodo de apuesta al que pertenece el certificado aun no tiene un resultado. Con el respectivo mensaje de "Bet_not_resolved".
 Este requerimiento yace dentro de la función Mint del contrato WildCard. 
 Citando lo pedido en la letra:  
 " @dev Revertir si el periodo de apuesta al que pertenece el certificado aun no tiene un resultado. Mensaje "Bet_not_resolved" "
-
 
 ## Direcciones de los contratos
 - BetCertificate: 0xD8a5a9b31c3C0232E196d518E89Fd8bF83AcAd43
