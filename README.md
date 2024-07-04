@@ -39,8 +39,9 @@ Citando lo pedido en la letra:
 " @dev Revertir si el periodo de apuesta al que pertenece el certificado aun no tiene un resultado. Mensaje "Bet_not_resolved" "
 
 ## Direcciones de los contratos
-- BetCertificate: 0xD8a5a9b31c3C0232E196d518E89Fd8bF83AcAd43
-- BettingContract: 0x21dF544947ba3E8b3c32561399E88B52Dc8b2823
-- OwnersContract: 0xdbC43Ba45381e02825b14322cDdd15eC4B3164E6
-- WildCard: 0x2E2Ed0Cfd3AD2f1d34481277b3204d807Ca2F8c2
-- Galeon: 0x04C89607413713Ec9775E14b954286519d836FEf
+
+- BetCertificate: 0x8EcAE880c0959Daa8A8395AFc6e5F01CE5d635c7
+- BettingContract: 0x41480bCC5a2BBd4f69DED0B946A274c6cfB9a209
+- OwnersContract: 0x593E0CCe92aEE31DBB129ddd5Ae9a1C511ae61Eb
+- WildCard: 0x3c159F6C50FeB0F972a87E9FB272fd16d3c08BE5  
+- Galeon: 0x4a93185f41416314ae84f3f106Cb9Fdd5A41F4F1
