@@ -31,9 +31,15 @@ Primero de todo nos debemos clonar el repositorio localmente con el comando git 
 
 ## Requerimientos no cumplidos
 
+El requerimiento no cumplido fue la implementacion del requiere que declara que se debe de revertir si el periodo de apuesta al que pertenece el certificado aun no tiene un resultado. Con el respectivo mensaje de "Bet_not_resolved".
+Este requerimiento yace dentro de la función Mint del contrato WildCard. 
+Citando lo pedido en la letra:  
+" @dev Revertir si el periodo de apuesta al que pertenece el certificado aun no tiene un resultado. Mensaje "Bet_not_resolved" "
+
+
 ## Direcciones de los contratos
 - BetCertificate:
 - BettingContract:
-- OnwersContract:
+- OwnersContract:
 - WildCard:
 - Galeon:
