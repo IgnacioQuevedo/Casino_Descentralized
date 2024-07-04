@@ -61,21 +61,22 @@ contract OwnersContract is IOwnersContract {
         }
     }
 
-    function setBettingContract(address _bettingContract) external {
-        require(isOwner(msg.sender), "Not_an_owner");
-        require(_bettingContract != address(0), "Invalid_address");
+   function setBettingContract(address _bettingContract) external {
+    require(isOwner(msg.sender), "Not_an_owner");
+    require(_bettingContract != address(0), "Invalid_address");
 
-        if (_bettingContract.code.length > 0) {
-            bytes4 retval = IERC721TokenReceiver(_bettingContract)
-                .onERC721Received(msg.sender, msg.sender, 0, "");
+    if (_bettingContract != address(0)) {
+        bytes4 retval = IERC721TokenReceiver(_bettingContract)
+            .onERC721Received(msg.sender, msg.sender, 0, "");
 
-            require(
-                retval == IERC721TokenReceiver.onERC721Received.selector,
-                "Invalid_contract"
-            );
-        }
-        bettingContract = _bettingContract;
+        require(
+            retval == IERC721TokenReceiver.onERC721Received.selector,
+            "Invalid_contract"
+        );
     }
+    bettingContract = _bettingContract;
+}
+
 
     function setGaleonContract(address _galeonContract) external {
         require(isOwner(msg.sender), "Not_an_owner");
