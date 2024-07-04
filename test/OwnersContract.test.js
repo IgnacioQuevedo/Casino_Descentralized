@@ -78,23 +78,18 @@ describe("OwnersContract Tests", function () {
             await expect(ownersContract.connect(nonOwner).addOwner(newOwner.address)).to.be.revertedWith("Not_an_owner");
         });
 
-        it("Should update balances correctly after adding a new owner", async function () {
+        it("Balances should be equals as before adding a new owner", async function () {
             const initialGaleonsClaimed = await ownersContract.galeonsClaimed();
             const initialEthsClaimed = await ownersContract.ethsClaimed();
     
             const initialOwnersCount = await ownersContract.ownersCount();
     
             await ownersContract.addOwner(nonOwner.address);
-    
             const newOwnersCount = await ownersContract.ownersCount();
-    
-            const expectedGaleonShare = initialGaleonsClaimed / newOwnersCount;
-            const expectedEthShare = initialEthsClaimed / newOwnersCount;
-    
-            const ownerData = await ownersContract.getOwner(nonOwner.address);
 
-            expect(ownerData.galeonsToClaim).to.be.equal(expectedGaleonShare);
-            expect(ownerData.ethToClaim).to.be.equal(expectedEthShare);
+            expect(initialOwnersCount).to.be.equal(newOwnersCount -1);
+            expect(initialGaleonsClaimed).to.be.equal(await ownersContract.galeonsClaimed());
+            expect(initialEthsClaimed).to.be.equal(await ownersContract.ethsClaimed());
         });
         
 
