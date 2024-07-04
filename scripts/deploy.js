@@ -9,6 +9,10 @@ async function main() {
     '---------------------------------------------------------------------------------------'
   );
 
+  [owner, addr1, addr2, nonOwner, invalidAddress] = await ethers.getSigners();
+
+  const gasLimit = 30000000;
+
   const OwnersContract = await ethers.getContractFactory('OwnersContract');
   ownersContract = await OwnersContract.deploy();
   await ownersContract.deployed();
@@ -19,10 +23,13 @@ async function main() {
 
   const _name = 'GALEON';
   const _symbol = 'GAL';
-
   const Galeon = await ethers.getContractFactory('Galeon');
+
   galeonContract = await Galeon.deploy(_name, _symbol, ownersContract.address);
   await galeonContract.deployed();
+
+  await galeonContract.connect(owner).setMintPrice(1);
+  await galeonContract.connect(owner).setWithrawFee(50);
 
   console.log('Galeon Contract deployed to: ' + galeonContract.address);
   ('--------------------------------------------------------------------------------------- GALEON DEPLOY');
@@ -36,17 +43,20 @@ async function main() {
   );
   await bettingContract.deployed();
 
+  await bettingContract.connect(owner).setCommissionFee(commissionFee);
+  await bettingContract
+    .connect(owner)
+    .setMinBetAmount(ethers.utils.parseEther('0.1'));
+  await bettingContract.setEpochResult(0, 1);
+
   console.log('BettingContract deployed to: ' + bettingContract.address);
 
   console.log('Setter OwnersContract');
 
-  [owner] = await ethers.getSigners();
-
-  await ownersContract.addOwner(owner.address);
   await ownersContract
     .connect(owner)
     .setBettingContract(bettingContract.address);
-  await ownersContract.setGaleonContract(galeonContract.address);
+  await ownersContract.connect(owner).setGaleonContract(galeonContract.address);
 
   ('--------------------------------------------------------------------------------------- BETTING CONTRACT DEPLOY');
 
@@ -61,6 +71,9 @@ async function main() {
 
   console.log('BetCertificate deployed to: ' + betCertificate.address);
 
+  console.log('Setter BetCertificate' + betCertificate.address);
+  await betCertificate.setApprovalForAll(owner.address, true);
+
   ('--------------------------------------------------------------------------------------- BET CERTIFICATE DEPLOY');
 
   Wildcard = await ethers.getContractFactory('Wildcard');
@@ -72,14 +85,10 @@ async function main() {
   );
   await wildcard.deployed();
 
-  console.log('wildcard deployed to: ' + wildcard.address);
+  await wildcard.connect(owner).setApprovalForAll(owner.address, true);
 
-  console.log('Setter Wildcard');
-  await galeonContract.setWithdrawFee(withdrawFee);
+  console.log('Wildcard: ' + wildcard.address);
 
-  console.log('FINALIZA ACA');
-
-  console.log('-- Contract Address:\t');
   console.log(
     '---------------------------------------------------------------------------------------'
   );
