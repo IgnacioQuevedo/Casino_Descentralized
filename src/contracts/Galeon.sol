@@ -157,7 +157,10 @@ contract Galeon is IGaleon {
 
         uint256 feeAmount = withrawFeesAmount;
         withrawFeesAmount = 0;
+        
         payable(ownersContractAddress).transfer(feeAmount);
+
+        emit Transfer(address(this), ownersContractAddress, feeAmount);
         return feeAmount;
     }
 }

@@ -10,7 +10,7 @@ describe("Galeon Tests", function () {
 
     beforeEach(async function () {
         [owner, addr1, addr2, nonOwner] = await ethers.getSigners();
-        
+
         const OwnersContract = await ethers.getContractFactory("OwnersContract");
         ownersContract = await OwnersContract.deploy();
         await ownersContract.deployed();
@@ -213,10 +213,9 @@ describe("Galeon Tests", function () {
 
     describe("withdrawFeeAmount", function () {
         beforeEach(async function () {
-            await galeonContract.setMintPrice(1);
-            await galeonContract.connect(owner).mint(100, { value: 100 });
-            await galeonContract.setWithrawFee(100);
-            await galeonContract.redeem(50);
+            await galeonContract.connect(owner).setMintPrice(1);
+            await galeonContract.connect(addr1).mint(5000, { value: ethers.utils.parseEther("9000") });
+            await galeonContract.connect(owner).setWithrawFee(100);
         });
 
         it("Should allow owner to withdraw fees", async function () {
@@ -232,16 +231,28 @@ describe("Galeon Tests", function () {
             await expect(galeonContract.connect(owner).withdrawFeeAmount()).to.be.revertedWith("No_fees_to_withdraw");
         });
 
+        //Esperar a la respuesta de la pregunta
         it("Should accumulate fees and allow withdrawal", async function () {
-            await galeonContract.connect(owner).mint(100, { value: 100 });
-            await galeonContract.redeem(100);
-            const feeAmountBefore = await galeonContract.withrawFeesAmount();
-            expect(feeAmountBefore).to.be.above(0);
+            
+            await galeonContract.connect(owner).setMintPrice(1);
+            await galeonContract.connect(addr1).mint(5000, { value: ethers.utils.parseEther("9000") });
+            await galeonContract.connect(owner).setWithrawFee(100);
+            await galeonContract.connect(addr1).redeem(100);
 
-            const initialOwnersContractBalance = await ethers.provider.getBalance(ownersContract.address);
-            const tx = await galeonContract.connect(owner).withdrawFeeAmount();
+            let accumulatedFees = await galeonContract.withrawFeesAmount();
+            //Para asegurarnos de que al realizar el reedem que genera el fee, se acumule el fee
+            expect(accumulatedFees).to.be.equal(1);
+
+            const initialOwnerBalance = await ethers.provider.getBalance(ownersContract.address);
       
+            await galeonContract.connect(owner).withdrawFeeAmount();
+
+            const finalOwnerBalance = await ethers.provider.getBalance(ownersContract.address);
+ 
+            expect(finalOwnerBalance).to.be.equal(initialOwnerBalance + accumulatedFees);
         });
+
+    
     });
 
     describe("WithrawFee Validations", function () {

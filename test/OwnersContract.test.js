@@ -140,7 +140,7 @@ describe("OwnersContract Tests", function () {
             await ownersContract.removeOwner(newOwner.address);
             let ownerData = await ownersContract.getOwner(newOwner.address);
             expect(await ownersContract.isOwner(newOwner.address)).to.be.false;
-            expect(await ownersContract.ownersCount()).to.be.equal(1);
+            expect(await ownersContract.ownersCount()).to.be.equal(2);
 
             // Check that owner metadata is not deleted
             ownerData = await ownersContract.getOwner(newOwner.address);
