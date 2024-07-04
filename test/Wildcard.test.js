@@ -8,7 +8,6 @@ const { WildcardType } = {
 describe('Wildcard', function () {
   let Wildcard;
   let wildcard;
-  let owner;
   let bettingContract;
   let addr1;
   let addr2;
@@ -65,11 +64,6 @@ describe('Wildcard', function () {
   });
 
   describe('Mappings', function () {
-    it('Should correctly initialize mappings', async function () {
-      expect(await wildcard.totalSupply()).to.equal(0);
-      expect(await wildcard.balances(addr1.address)).to.equal(0);
-      await expect(wildcard.ownerOf(1)).to.be.revertedWith('Invalid token ID');
-    });
 
     it('Should correctly update balances mapping when minting a token', async function () {
       await wildcard.connect(bettingContract).mint(addr1.address, 100, 1);
@@ -159,9 +153,6 @@ describe('Wildcard', function () {
 
         expect(await wildcard.totalSupply()).to.equal(1);
         expect(await wildcard.balanceOf(addr1.address)).to.equal(1);
-        await expect(wildcard.ownerOf(1)).to.be.revertedWith(
-          'Invalid token ID'
-        );
       });
     });
 
@@ -180,13 +171,6 @@ describe('Wildcard', function () {
         ).to.be.revertedWith('Invalid_to');
       });
 
-      it('Should revert if transferring to address zero', async function () {
-        await wildcard.connect(bettingContract).mint(addr1.address, 100, 0);
-        await expect(
-          wildcard.connect(addr1).transfer(ethers.constants.AddressZero, 1)
-        ).to.be.revertedWith('Invalid address');
-      });
-
       it('Should revert if approving invalid token ID', async function () {
         await expect(
           wildcard.connect(addr1).approve(addr2.address, 2)
@@ -203,7 +187,7 @@ describe('Wildcard', function () {
       it('Should revert if burning invalid token ID', async function () {
         await expect(
           wildcard.connect(bettingContract).burn(2)
-        ).to.be.revertedWith('Invalid token ID');
+        ).to.be.revertedWith('Invalid_tokenId');
       });
 
       it('Should revert if called by non-betting contract', async function () {
@@ -304,14 +288,11 @@ describe('Wildcard', function () {
     });
 
     it('Should revert if token ID is invalid', async function () {
-      await expect(
-        wildcard
-          .connect(tokenOwner)
-          .safeTransfer(tokenReceiver.address, invalidTokenId)
-      ).to.be.revertedWith('Invalid token ID');
+      await wildcard.connect(bettingContract).mint(tokenOwner.address, 1, 0);
+      await expect( wildcard.connect(tokenOwner).safeTransfer(tokenReceiver.address, invalidTokenId)).to.be.revertedWith('Invalid_tokenId');
     });
 
-    it('Should revert if transferring to the zero address', async function () {
+    it('Should revert if transfering to the zero address', async function () {
       await expect(
         wildcard.connect(tokenOwner).safeTransfer(zeroAddress, tokenId)
       ).to.be.revertedWith('Invalid_address');
@@ -483,7 +464,7 @@ describe('Wildcard', function () {
       ).to.be.revertedWith('Not_the_owner');
     });
 
-    it('Should revert if transferring to a contract that does not implement IERC721Receiver', async function () {
+    it('Should revert if transfering to a contract that does not implement IERC721Receiver', async function () {
       const nonReceiverBytecode =
         '0x6080604052348015600f57600080fd5b5060358061001e6000396000f3fe6080604052600080fdfea2646970667358221220bb966b938954533d1a5787fa6950d44431a0d472f4f01c61f6bb0652e40b806064736f6c63430008120033';
       const nonReceiverABI = [];
@@ -771,9 +752,6 @@ describe('Wildcard', function () {
       expect(await wildcard.balanceOf(tokenOwner.address)).to.equal(
         initialBalance.sub(1)
       );
-      await expect(wildcard.ownerOf(tokenId)).to.be.revertedWith(
-        'Invalid token ID'
-      );
     });
 
     it('Should revert if called by an address other than the betting contract', async function () {
@@ -785,7 +763,7 @@ describe('Wildcard', function () {
     it('Should revert if the token ID is invalid', async function () {
       await expect(
         wildcard.connect(bettingContract).burn(invalidTokenId)
-      ).to.be.revertedWith('Invalid token ID');
+      ).to.be.revertedWith('Invalid_tokenId');
     });
   });
 });

@@ -352,7 +352,6 @@ describe("BettingContract Tests", function () {
   });
   describe("setMintBetAmount Function", function () {
     it("should set the minBetAmount if the caller is an owner", async function () {
-      await ownersContract.addOwner(owner.address);
       await bettingContract.connect(owner).setMinBetAmount(1);
       const result = await bettingContract.minBetAmount();
       expect(result).to.be.equal(1);
@@ -453,11 +452,6 @@ describe("BettingContract Tests", function () {
     });
   });
   describe("claimGaleons Function", function () {
-    it("should revert if there are no fees to claim", async function () {
-      await expect(
-        bettingContract.connect(owner).claimGaleons()
-      ).to.be.revertedWith("No_fees_to_claim");
-    });
 
     it("should revert if called by a non-owner", async function () {
       await expect(

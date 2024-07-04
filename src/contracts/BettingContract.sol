@@ -19,7 +19,7 @@ contract BettingContract is IBettingContract {
     uint256 private _betAmount;
     address private _wildcardContract;
     address private _betCertificateContract;
-    address private _ownersContract;
+    address payable private _ownersContract;
     uint256 public override commissionFee;
     uint256 public override minBetAmount;
     uint256 public override totalFee;
@@ -37,7 +37,7 @@ contract BettingContract is IBettingContract {
         );
         require(ownersContractAddress != address(0), "Invalid_ownersContract");
         commissionFee = _commissionFee;
-        _ownersContract = ownersContractAddress;
+        _ownersContract = payable(ownersContractAddress);
     }
 
     function galeonContract() external view override returns (IGaleon) {
@@ -283,7 +283,7 @@ contract BettingContract is IBettingContract {
 
     function claimGaleons() external override returns (uint256) {
         require(
-            OwnersContract(_ownersContract).isOwner(msg.sender),
+            msg.sender == _ownersContract,
             "Not_authorized"
         );
         require(totalFee > 0, "No_fees_to_claim");
@@ -295,7 +295,7 @@ contract BettingContract is IBettingContract {
         return feeAmount;
     }
 
-    // Funciones auxiliares para testear el contrato:
+    // Auxiliary functions to test the contract
     function mintCertificateForTests(
         address _to,
         uint256 _amount,
@@ -309,4 +309,5 @@ contract BettingContract is IBettingContract {
             _result
         );
     }
+
 }

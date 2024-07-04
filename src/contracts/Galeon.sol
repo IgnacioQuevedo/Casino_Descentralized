@@ -34,7 +34,7 @@ contract Galeon is IGaleon {
     constructor(
         string memory _name,
         string memory _symbol,
-        address _ownersContractAddress
+        address payable _ownersContractAddress
     ) {
         require(bytes(_name).length > 0, "Token name must not be empty");
         require(
@@ -148,7 +148,7 @@ contract Galeon is IGaleon {
     }
 
     function withdrawFeeAmount() external returns (uint256 _feeAmount) {
-        require(ownersContract.isOwner(msg.sender), "Not_authorized");
+        require(msg.sender == ownersContractAddress, "Not_authorized");
         require(withrawFeesAmount > 0, "No_fees_to_withdraw");
         require(
             address(this).balance >= withrawFeesAmount,
@@ -157,7 +157,11 @@ contract Galeon is IGaleon {
 
         uint256 feeAmount = withrawFeesAmount;
         withrawFeesAmount = 0;
-        payable(msg.sender).transfer(feeAmount);
+        
+        payable(ownersContractAddress).transfer(feeAmount);
+
+        emit Transfer(address(this), ownersContractAddress, feeAmount);
         return feeAmount;
     }
 }
+
