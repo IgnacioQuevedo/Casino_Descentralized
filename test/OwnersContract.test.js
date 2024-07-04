@@ -187,6 +187,16 @@ describe("OwnersContract Tests", function () {
         });
     });
 
+    describe("ClaimGaleons Validations", function () {
+
+        it("Should revert if caller is not an owner", async function () {
+            await expect(ownersContract.connect(nonOwner).claimGaleons()).to.be.revertedWith("Not_an_owner");
+        });
+
+        
+    });
+
+
 
 
 
