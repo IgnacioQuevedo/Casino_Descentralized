@@ -22,7 +22,7 @@ describe("OwnersContract Tests", function () {
         await bettingContract.deployed();
 
         const GaleonContract = await ethers.getContractFactory("Galeon");
-        galeonContract = await GaleonContract.deploy("GALEON","GAL", ownersContract.address);
+        galeonContract = await GaleonContract.deploy("GALEON", "GAL", ownersContract.address);
         await galeonContract.deployed();
     });
 
@@ -162,7 +162,6 @@ describe("OwnersContract Tests", function () {
             expect(ownerData.galeonsToClaim).to.be.equal(50);
             expect(ownerData.ethToClaim).to.be.equal(75);
         });
-        //ACA ME QUEDE
     });
 
     describe("SetBettingContract Validations", function () {
@@ -203,7 +202,6 @@ describe("OwnersContract Tests", function () {
         });
     });
 
-
     describe("ClaimEthereums Validations", function () {
 
         it("Should revert if caller is not an owner", async function () {
@@ -241,7 +239,7 @@ describe("OwnersContract Tests", function () {
 
             await expect(ownersContract.connect(owner).withdrawEth(100)).to.be.revertedWith("Insufficient_balance");
         });
-        
+
         it("Should allow owner to withdraw ethers successfully", async function () {
             const amountToSend = ethers.utils.parseEther("3000");
             await owner.sendTransaction({ to: ownersContract.address, value: amountToSend });
@@ -261,10 +259,6 @@ describe("OwnersContract Tests", function () {
             expect(await ethers.provider.getBalance(owner.address)).to.be.above(initialBalance.sub(gasUsed));
         });
     });
-
-
-
-
 
 });
 

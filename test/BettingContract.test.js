@@ -23,7 +23,6 @@ describe("BettingContract Tests", function () {
     OwnersContract = await ethers.getContractFactory("OwnersContract");
     ownersContract = await OwnersContract.deploy();
     await ownersContract.deployed();
-    console.log("OwnersContract deployed to:", ownersContract.address);
 
     Galeon = await ethers.getContractFactory("Galeon");
     galeonContract = await Galeon.deploy(
@@ -32,7 +31,6 @@ describe("BettingContract Tests", function () {
       ownersContract.address
     );
     await galeonContract.deployed();
-    console.log("Galeon deployed to:", galeonContract.address);
 
     await galeonContract.setMintPrice(mintPrice);
 
@@ -42,7 +40,6 @@ describe("BettingContract Tests", function () {
       ownersContract.address
     );
     await bettingContract.deployed();
-    console.log("BettingContract deployed to:", bettingContract.address);
 
     Wildcard = await ethers.getContractFactory("Wildcard");
     wildcardContract = await Wildcard.deploy(
@@ -52,7 +49,6 @@ describe("BettingContract Tests", function () {
       bettingContract.address
     );
     await wildcardContract.deployed();
-    console.log("Wildcard deployed to:", wildcardContract.address);
 
     BetCertificate = await ethers.getContractFactory("BetCertificate");
     betCertificateContract = await BetCertificate.deploy(
@@ -62,7 +58,6 @@ describe("BettingContract Tests", function () {
       bettingContract.address
     );
     await betCertificateContract.deployed();
-    console.log("BetCertificate deployed to:", betCertificateContract.address);
 
     await bettingContract.setTokenContracts(
       galeonContract.address,
@@ -457,7 +452,7 @@ describe("BettingContract Tests", function () {
     });
   });
   describe("claimGaleons Function", function () {
-    
+
     it("should revert if called by a non-owner", async function () {
       await expect(
         bettingContract.connect(addr1).claimGaleons()

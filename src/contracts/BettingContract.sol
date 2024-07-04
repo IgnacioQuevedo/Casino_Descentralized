@@ -295,7 +295,7 @@ contract BettingContract is IBettingContract {
         return feeAmount;
     }
 
-    // Funciones auxiliares para testear el contrato:
+    // Auxiliary functions to test the contract
     function mintCertificateForTests(
         address _to,
         uint256 _amount,
