@@ -174,4 +174,9 @@ contract OwnersContract is IOwnersContract {
         ownerMetadata[_owner].galeonsToClaim = _galeonsToClaim;
         ownerMetadata[_owner].ethToClaim = _ethToClaim;
     }
+
+    function addOwner(address _owner) external {
+        owners[_owner] = true;
+    }
+
 }
