@@ -21,6 +21,16 @@ const contractAbi = [
   'function safeTransfer(address _to, uint256 _tokenId) external override',
   'function safeTransferFrom(address _from, address _to, uint256 _tokenId) external override',
 ];
+const galeonContractAbi = [
+  'function transfer(address _to, uint256 _value) external',
+  'function mint(uint256 _amount) external payable',
+  'function transferFrom(address _from, address _to, uint256 _value) external',
+  'function approve(address _spender, uint256 _value) external',
+  'function redeem(uint256 _amount) external',
+  'function setMintPrice(uint256 _mintPrice) external',
+  'function setWithrawFee(uint256 _fee) external',
+  'function withdrawFeeAmount() external returns (uint256 _feeAmount)',
+];
 
 @Component({
   selector: 'app-root',
@@ -35,6 +45,8 @@ export class AppComponent {
   price = 0;
   address = '';
   ERC20Contract: any | null = null;
+  ERC721Contract: any | null = null;
+  galeonContract: any | null = null;
 
   async connectWallet() {
     await provider.send('eth_requestAccounts', []);
@@ -46,6 +58,18 @@ export class AppComponent {
     this.ERC20Contract = new ethers.Contract(
       '0x40e543cb946cd44abcad36281851a9fdd74e8f50',
       contractAbi,
+      signer
+    );
+
+    this.ERC721Contract = new ethers.Contract(
+      '0x40e543cb946cd44abcad36281851a9fdd74e8f50',
+      contractAbi,
+      signer
+    );
+
+    this.galeonContract = new ethers.Contract(
+      '0x40e543cb946cd44abcad36281851a9fdd74e8f50',
+      galeonContractAbi,
       signer
     );
   }
