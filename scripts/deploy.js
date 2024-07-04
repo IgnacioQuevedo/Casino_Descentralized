@@ -1,8 +1,5 @@
 const { ethers } = require('hardhat');
 
-const ownersContractPath = 'contracts/OwnersContract.sol:OwnersContract';
-let ownersContractInstance;
-
 async function main() {
   console.log(
     '---------------------------------------------------------------------------------------'
@@ -12,21 +9,25 @@ async function main() {
     '---------------------------------------------------------------------------------------'
   );
 
-  const [deployer] = await ethers.getSigners();
-  const commissionFee = 500;
+  const OwnersContract = await ethers.getContractFactory('OwnersContract');
+  ownersContract = await OwnersContract.deploy();
+  await ownersContract.deployed();
 
-  const ownersContract = await ethers.getContractFactory(
-    ownersContractPath,
-    deployer
-  );
+  console.log('Owners Contract deployed to:', ownersContract.address);
 
-  ownersContractInstance = await ownersContract.deploy();
+  ('--------------------------------------------------------------------------------------- OWNER DEPLOY');
 
-  await ownersContractInstance.deployed();
+  const _name = 'GALEON';
+  const _symbol = 'GAL';
 
   const Galeon = await ethers.getContractFactory('Galeon');
   galeonContract = await Galeon.deploy(_name, _symbol, ownersContract.address);
   await galeonContract.deployed();
+
+  console.log('Galeon Contract deployed to: ' + galeonContract.address);
+  ('--------------------------------------------------------------------------------------- GALEON DEPLOY');
+
+  const commissionFee = 500;
 
   BettingContract = await ethers.getContractFactory('BettingContract');
   bettingContract = await BettingContract.deploy(
@@ -34,6 +35,20 @@ async function main() {
     ownersContract.address
   );
   await bettingContract.deployed();
+
+  console.log('BettingContract deployed to: ' + bettingContract.address);
+
+  console.log('Setter OwnersContract');
+
+  [owner] = await ethers.getSigners();
+
+  await ownersContract.addOwner(owner.address);
+  await ownersContract
+    .connect(owner)
+    .setBettingContract(bettingContract.address);
+  await ownersContract.setGaleonContract(galeonContract.address);
+
+  ('--------------------------------------------------------------------------------------- BETTING CONTRACT DEPLOY');
 
   BetCertificate = await ethers.getContractFactory('BetCertificate');
   betCertificate = await BetCertificate.deploy(
@@ -44,6 +59,10 @@ async function main() {
   );
   await betCertificate.deployed();
 
+  console.log('BetCertificate deployed to: ' + betCertificate.address);
+
+  ('--------------------------------------------------------------------------------------- BET CERTIFICATE DEPLOY');
+
   Wildcard = await ethers.getContractFactory('Wildcard');
   wildcard = await Wildcard.deploy(
     'WildCard',
@@ -53,8 +72,12 @@ async function main() {
   );
   await wildcard.deployed();
 
-  await galeonContract.connect(owner).setMintPrice(1);
-  await galeonContract.connect(owner).setWithrawFee(100);
+  console.log('wildcard deployed to: ' + wildcard.address);
+
+  console.log('Setter Wildcard');
+  await galeonContract.setWithdrawFee(withdrawFee);
+
+  console.log('FINALIZA ACA');
 
   console.log('-- Contract Address:\t');
   console.log(
