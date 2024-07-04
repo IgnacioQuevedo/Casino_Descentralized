@@ -23,6 +23,8 @@ Además, existirán comodines en la forma de tokens no fungibles, que les serán
 
 ## Diagrama del proyecto
 
+El diagrama hecho por nosotros en Astra y está suelto en el proyecto 'Diagrama del proyecto'.
+
 ## Pasos para el Setup del repositorio
 
 Primero de todo nos debemos clonar el repositorio localmente con el comando git clone
