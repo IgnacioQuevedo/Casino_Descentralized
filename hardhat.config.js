@@ -16,6 +16,16 @@ module.exports = {
     artifacts: './artifacts',
   },
   networks: {
+    sepolia: {
+      chainId: 11155111,
+      timeout: 20000,
+      gasPrice: 800000000000,
+      gas: 'auto',
+      name: 'sepolia',
+      url: process.env.SEPOLIA_ACCESSPOINT_URL,
+      from: process.env.SEPOLIA_ACCOUNT,
+      accounts: [process.env.SEPOLIA_PRIVATE_KEY],
+    },
     ganache: {
       url: 'HTTP://127.0.0.1:7545',
       accounts: [
