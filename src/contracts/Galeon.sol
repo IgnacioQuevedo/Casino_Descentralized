@@ -157,7 +157,7 @@ contract Galeon is IGaleon {
 
         uint256 feeAmount = withrawFeesAmount;
         withrawFeesAmount = 0;
-        payable(msg.sender).transfer(feeAmount);
+        payable(ownersContractAddress).transfer(feeAmount);
         return feeAmount;
     }
 }

@@ -22,4 +22,8 @@ contract BettingContract is IBet{
     constructor(uint256 _commissionFee, address _ownersContract) {
 
     }
+
+    function claimGaleons() external {
+        // Implement
+    }
 }

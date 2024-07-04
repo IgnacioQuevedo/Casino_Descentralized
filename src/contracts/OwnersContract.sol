@@ -26,63 +26,41 @@ contract OwnersContract is IOwnersContract {
         return ownerMetadata[_owner].isOwner;
     }
 
-    function getOwner(
-        address _owner
-    ) external view returns (Owner memory _ownerMetadata) {
+    function getOwner( address _owner) external view returns (Owner memory _ownerMetadata) {
         return ownerMetadata[_owner];
     }
 
-    /// @dev Actualizar los saldos de Galeones y ETH a retirar de todos los owners antes de agregar al owner
     function addOwner(address _owner) external {
         require(isOwner(msg.sender), "Not_an_owner");
         require(!isOwner(_owner), "Already_an_owner");
 
         ownersCount += 1;
 
-        uint256 galeonShare = galeonsClaimed / ownersCount;
-        uint256 ethShare = ethsClaimed / ownersCount;
-
-        foreach(address owner in ownersList)
-        {
-            ownerMetadata[owner].galeonsToClaim = galeonShare;
-            ownerMetadata[owner].ethToClaim = ethShare;
-        }
-
-        Owner memory ownerMetada = Owner(true, ownersCount - 1, galeonShare, ethShare);
+        Owner memory ownerMetada = Owner(
+            true,
+            ownersCount - 1,
+            0,
+            0
+        );
         ownerMetadata[_owner] = ownerMetada;
-        ownersList[ownersCount - 1] = _owner;
+        ownersList[ownerMetada.ownerIndex] = _owner;
     }
 
-    /// @dev Actualizar los saldos de Galeones y ETH a retirar de todos los owners antes de eliminar al owner
     function removeOwner(address _owner) external {
         require(isOwner(msg.sender), "Not_an_owner");
         require(isOwner(_owner), "Not_an_owner");
 
-        if(ownerMetadata[_owner].galeonsToClaim > 0 || ownerMetadata[_owner].ethToClaim > 0){
+        if (ownerMetadata[_owner].galeonsToClaim > 0 || ownerMetadata[_owner].ethToClaim > 0) 
+        {
             ownerMetadata[_owner].isOwner = false;
-        }
-        else{
+        } 
+        else {
             ownersCount -= 1;
-
-            uint256 galeonShare = galeonsClaimed / ownersCount;
-            uint256 ethShare = ethsClaimed / ownersCount;
-
-            foreach(address owner in ownersList){
-                if(owner == _owner){
-                    continue;
-                }
-                ownerMetadata[owner].galeonsToClaim = galeonShare;
-                ownerMetadata[owner].ethToClaim = ethShare;
-            }
-
-            ownerMetadata[_owner].isOwner = false;
-            
             delete ownersList[ownerMetadata[_owner].ownerIndex];
             delete ownerMetadata[_owner];
         }
-
     }
-    /// @notice Establece el address del contrato de apuestas
+
     function setBettingContract(address _bettingContract) external {
         require(isOwner(msg.sender), "Not_an_owner");
         require(_bettingContract != address(0), "Invalid_address");
@@ -99,9 +77,9 @@ contract OwnersContract is IOwnersContract {
         bettingContract = _bettingContract;
     }
 
-    /// @notice Establece el address del contrato Galeon
     function setGaleonContract(address _galeonContract) external {
         require(isOwner(msg.sender), "Not_an_owner");
+        require(_galeonContract != address(0), "Invalid_address");
 
         if (_galeonContract.code.length > 0) {
             bytes4 retval = IERC721TokenReceiver(_galeonContract)
@@ -116,51 +94,54 @@ contract OwnersContract is IOwnersContract {
         galeonContract = _galeonContract;
     }
 
-    /// @notice Permite a los owners reclamar los Galeones que se han acumulado en el contrato de apuestas
-    /// @dev Controlar que el balance de Galeones del contrato despues de recibir los tokens sea igual
-    /// al saldo antes de la transferencia mas los tokens recibidos, de lo contrario revertir con "Invalid_balance_after_claim"
-    /// @dev Una vez recibida la transferencia de Galeones, dividir el monto entre los owners y sumar el monto particular de cada uno
     function claimGaleons() external {
         require(isOwner(msg.sender), "Not_an_owner");
         require(bettingContract != address(0), "Betting_contract_not_set");
         require(galeonContract != address(0), "Galeon_contract_not_set");
 
-        uint256 initialBalance = galeonsClaimed;
-        uint256 amountClaimed = BettingContract(bettingContract).claimGaleons();
+        uint256 balanceBeforeTx = galeonsClaimed;
+        uint256 tokensReceived = BettingContract(bettingContract).claimGaleons();
 
-        galeonsClaimed += amountClaimed;
+        galeonsClaimed += tokensReceived;
 
-        require(galeonsClaimed == amountClaimed + initialBalance, "Invalid_balance_after_claim");
+        require(
+            galeonsClaimed == balanceBeforeTx + tokensReceived,
+            "Invalid_balance_after_claim"
+        );
 
-        uint256 share = amountClaimed / ownersCount;
+        uint256 share = tokensReceived / ownersCount;
 
-        foreach(address owner in ownersList) {
+        address owner = address(0);
+        for (uint256 i = 0; i < ownersCount; i++) {
+            owner = ownersList[i];
             ownerMetadata[owner].galeonsToClaim += share;
         }
-
     }
 
-    /// @notice Permite a los owners reclamar los ETH que se han acumulado en el contrato Galeon al redimir tokens
     function claimEth() external {
         require(isOwner(msg.sender), "Not_an_owner");
         require(galeonContract != address(0), "Galeon_contract_not_set");
 
-        uint256 initialBalance = ethsClaimed;
-        uint256 amountClaimed = Galeon(galeonContract).withdrawFeeAmount();
-        ethsClaimed += amountClaimed;
-        require(ethsClaimed == initialBalance + amountClaimed, "Invalid_balance_after_claim");
+        uint256 balanceBeforeTx = ethsClaimed;
+        uint256 ethereumsReceived = Galeon(galeonContract).withdrawFeeAmount();
+        ethsClaimed += ethereumsReceived;
+        require(
+            ethsClaimed == balanceBeforeTx + ethereumsReceived,
+            "Invalid_balance_after_claim"
+        );
 
         uint256 share = ethsClaimed / ownersCount;
+        address owner = address(0);
 
-        foreach(address owner in ownersList) {
+        for (uint256 i = 0; i < ownersCount; i++) {
+            owner = ownersList[i];
             ownerMetadata[owner].ethToClaim += share;
         }
     }
 
-    /// @notice Permite a cada owner retirar los Galeones acumulados en su cuenta
-    /// @param _amount La cantidad de Galeones a retirar
     function withdrawGaleons(uint256 _amount) external {
         require(isOwner(msg.sender), "Not_an_owner");
+
         uint256 galeonsToClaim = ownerMetadata[msg.sender].galeonsToClaim;
         require(galeonsToClaim >= _amount, "Insufficient_balance");
 
@@ -170,13 +151,12 @@ contract OwnersContract is IOwnersContract {
         Galeon(galeonContract).transfer(msg.sender, _amount);
     }
 
-    /// @notice Permite a cada owner retirar los ETH acumulados en su cuenta
     function withdrawEth(uint256 _amount) external {
         require(isOwner(msg.sender), "Not_an_owner");
 
         uint256 ethToClaim = ownerMetadata[msg.sender].ethToClaim;
         require(ethToClaim >= _amount, "Insufficient_balance");
-        
+
         ownerMetadata[msg.sender].ethToClaim -= _amount;
 
         ethsClaimed -= _amount;
