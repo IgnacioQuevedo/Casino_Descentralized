@@ -1,18 +1,39 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-24ddc0f5d75046c5622901739e7c5dd533143b0c8e959d652212380cedb1ea36.svg)](https://classroom.github.com/a/TZrLaPfy)
-[![Open in Codespaces](https://classroom.github.com/assets/launch-codespace-7f7980b617ed060a017424585567c406b6ee15c891e84e1186181d67ecf80aa0.svg)](https://classroom.github.com/open-in-codespaces?assignment_repo_id=15020671)
-# obligatorio_2024-1_template
+# Obligatorio - Taller de Tecnologías 2
 
-## Setup
+## Integrantes
+- Felipe Ghione (230262)
+- Ignacio Quevedo (271557)
+- German Ramos (269702)
 
-1. Clonar el repositorio `git clone <route to repo>`
-2. Instalar dependencias `npm install`
-3. Compile la solución `npx hardhat compile`
-4. Ejecute todos los test  `npx hardhat test`
+link al video: 
 
-## **IMPORTANTE** Suba sus cambios al repositorio. Sin esta acción el trabajo se tomará como no entregado
+## Tutor
+Itay Brenner
 
-1. Publicar cambios a su repositorio
+## Descripción del Proyecto
+El proyecto consiste en aplicar técnicas de programación de contratos inteligentes e interconexión mediante una aplicación descentralizada (Dapp). Utilizando las mejores prácticas de programación aprendidas durante la carrera, se busca diseñar una plataforma que brinde funciones valiosas para los usuarios.
 
-`git add .`  
-`git commit -m "<<your comments here>>"`  
-`git push origin main`
+El objetivo es modelar un sistema de tokens y contratos inteligentes para un mercado de apuestas sobre predicciones en el precio del Ether (ETH) basado en tecnología Blockchain. Para este ecosistema se utilizarán dos tipos de tokens, fungibles y no fungibles, siguiendo los estándares ERC-20 para tokens fungibles y ERC-721 para tokens no fungibles.
+
+Los usuarios deberán comprar "Galeones", tokens fungibles ERC-20, para participar en apuestas. Posteriormente, los usuarios realizarán un staking de estos Galeones en el contrato del sistema para poder realizar apuestas, recibiendo como contraparte un certificado de apuesta en la forma de un NFT, token no fungible ERC-721. 
+
+Una vez cerradas las apuestas, el monto acumulado de Galeones apostados se repartirá entre los ganadores en proporción a su monto apostado. Los ganadores deberán quemar sus certificados de apuestas para obtener los Galeones que han stakeado más las ganancias conseguidas. Los jugadores podrán redimir sus Galeones para obtener los ETH correspondientes, quemando parte o todos sus Galeones. El sistema cobrará comisiones sobre las ganancias en cada apuesta en la forma de Galeones y una comisión por retiro en la forma de ETH.
+
+Además, existirán comodines en la forma de tokens no fungibles, que les serán otorgados a los usuarios que hayan perdido alguna apuesta, brindándoles ventajas sobre los demás apostadores. Estos comodines podrán ser intercambiados por un certificado de apuesta en la cual el usuario haya perdido, más una determinada cantidad de Galeones.
+
+## Diagrama del proyecto
+
+## Pasos para el Setup del repositorio
+
+Primero de todo nos debemos clonar el repositorio localmente con el comando git clone
+
+## Pasos para hacer el deploy del proyecto
+
+## Requerimientos no cumplidos
+
+## Direcciones de los contratos
+- BetCertificate:
+- BettingContract:
+- OnwersContract:
+- WildCard:
+- Galeon:
