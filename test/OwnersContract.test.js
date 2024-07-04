@@ -215,6 +215,19 @@ describe("OwnersContract Tests", function () {
         });
     });
 
+    describe("WithdrawGaleons Validations", function () {
+
+        it("Should revert if caller is not an owner", async function () {
+            await expect(ownersContract.connect(nonOwner).withdrawGaleons(100)).to.be.revertedWith("Not_an_owner");
+        });
+
+        it("Debe revertir si el propietario intenta retirar más galeons de los disponibles", async function () {
+            await ownersContract.updateBalances(owner.address, 50, 0);
+            await expect(ownersContract.connect(owner).withdrawGaleons(100)).to.be.revertedWith("Insufficient_balance");
+        });
+
+    });
+
 
 
 
