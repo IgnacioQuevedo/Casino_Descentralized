@@ -4,6 +4,7 @@ import "src/interfaces/IOwnersContract.sol";
 import "src/contracts/BettingContract.sol";
 import "src/contracts/Galeon.sol";
 import "src/interfaces/IERC721TokenReceiver.sol";
+import "src/contracts/ERC721Receiver.sol";
 
 contract OwnersContract is IOwnersContract {
     address public bettingContract;
@@ -22,11 +23,23 @@ contract OwnersContract is IOwnersContract {
         ownersCount = 1;
     }
 
+    receive() external payable {}
+
+    function isAContract(address _contract) public view returns (bool) {
+        uint32 size;
+        assembly {
+            size := extcodesize(_contract)
+        }
+        return size > 0;
+    }
+
     function isOwner(address _owner) public view returns (bool) {
         return ownerMetadata[_owner].isOwner;
     }
 
-    function getOwner( address _owner) external view returns (Owner memory _ownerMetadata) {
+    function getOwner(
+        address _owner
+    ) external view returns (Owner memory _ownerMetadata) {
         return ownerMetadata[_owner];
     }
 
@@ -36,12 +49,7 @@ contract OwnersContract is IOwnersContract {
 
         ownersCount += 1;
 
-        Owner memory ownerMetada = Owner(
-            true,
-            ownersCount - 1,
-            0,
-            0
-        );
+        Owner memory ownerMetada = Owner(true, ownersCount - 1, 0, 0);
         ownerMetadata[_owner] = ownerMetada;
         ownersList[ownerMetada.ownerIndex] = _owner;
     }
@@ -50,47 +58,31 @@ contract OwnersContract is IOwnersContract {
         require(isOwner(msg.sender), "Not_an_owner");
         require(isOwner(_owner), "Not_an_owner");
 
-        if (ownerMetadata[_owner].galeonsToClaim > 0 || ownerMetadata[_owner].ethToClaim > 0) 
-        {
+        if (
+            ownerMetadata[_owner].galeonsToClaim > 0 ||
+            ownerMetadata[_owner].ethToClaim > 0
+        ) {
             ownerMetadata[_owner].isOwner = false;
-        } 
-        else {
+        } else {
             ownersCount -= 1;
             delete ownersList[ownerMetadata[_owner].ownerIndex];
             delete ownerMetadata[_owner];
         }
     }
 
-   function setBettingContract(address _bettingContract) external {
-    require(isOwner(msg.sender), "Not_an_owner");
-    require(_bettingContract != address(0), "Invalid_address");
+    function setBettingContract(address _bettingContract) external {
+        require(isOwner(msg.sender), "Not_an_owner");
+        require(_bettingContract != address(0), "Invalid_address");
+        require(isAContract(_bettingContract), "Invalid_contract");
 
-    if (_bettingContract != address(0)) {
-        bytes4 retval = IERC721TokenReceiver(_bettingContract)
-            .onERC721Received(msg.sender, msg.sender, 0, "");
-
-        require(
-            retval == IERC721TokenReceiver.onERC721Received.selector,
-            "Invalid_contract"
-        );
+        bettingContract = _bettingContract;
     }
-    bettingContract = _bettingContract;
-}
-
 
     function setGaleonContract(address _galeonContract) external {
         require(isOwner(msg.sender), "Not_an_owner");
         require(_galeonContract != address(0), "Invalid_address");
 
-        if (_galeonContract.code.length > 0) {
-            bytes4 retval = IERC721TokenReceiver(_galeonContract)
-                .onERC721Received(msg.sender, msg.sender, 0, "");
-
-            require(
-                retval == IERC721TokenReceiver.onERC721Received.selector,
-                "Invalid_contract"
-            );
-        }
+        require(isAContract(_galeonContract), "Invalid_contract");
 
         galeonContract = _galeonContract;
     }
@@ -101,8 +93,10 @@ contract OwnersContract is IOwnersContract {
         require(galeonContract != address(0), "Galeon_contract_not_set");
 
         uint256 balanceBeforeTx = galeonsClaimed;
-        uint256 tokensReceived = BettingContract(bettingContract).claimGaleons();
+        uint256 tokensReceived = BettingContract(bettingContract)
+            .claimGaleons();
 
+        Galeon(galeonContract).transfer(msg.sender, tokensReceived);
         galeonsClaimed += tokensReceived;
 
         require(
@@ -118,7 +112,7 @@ contract OwnersContract is IOwnersContract {
             ownerMetadata[owner].galeonsToClaim += share;
         }
     }
-
+    
     function claimEth() external {
         require(isOwner(msg.sender), "Not_an_owner");
         require(galeonContract != address(0), "Galeon_contract_not_set");
@@ -126,6 +120,7 @@ contract OwnersContract is IOwnersContract {
         uint256 balanceBeforeTx = ethsClaimed;
         uint256 ethereumsReceived = Galeon(galeonContract).withdrawFeeAmount();
         ethsClaimed += ethereumsReceived;
+
         require(
             ethsClaimed == balanceBeforeTx + ethereumsReceived,
             "Invalid_balance_after_claim"
@@ -162,7 +157,12 @@ contract OwnersContract is IOwnersContract {
 
         ethsClaimed -= _amount;
 
-        payable(msg.sender).transfer(_amount);
+        address payable recipient = payable(msg.sender);
+        require(
+            address(this).balance >= _amount,
+            "Contract does not have enough Ether"
+        );
+        recipient.transfer(_amount);
     }
 
     // Auxiliar function for testing purposes
@@ -172,6 +172,8 @@ contract OwnersContract is IOwnersContract {
         uint256 _ethToClaim
     ) external {
         require(isOwner(msg.sender), "Not_an_owner");
+        galeonsClaimed += _galeonsToClaim;
+        ethsClaimed += _ethToClaim;
         ownerMetadata[_owner].galeonsToClaim = _galeonsToClaim;
         ownerMetadata[_owner].ethToClaim = _ethToClaim;
     }

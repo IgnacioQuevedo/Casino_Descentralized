@@ -18,8 +18,6 @@
 //         const Galeon = await ethers.getContractFactory("Galeon");
 //         galeonContract = await Galeon.deploy(_name, _symbol, ownersContract.address);
 //         await galeonContract.deployed();
-
-
 //     });
 
 //     describe("Galeon Deployment", function () {

@@ -3,6 +3,8 @@ pragma solidity 0.8.24;
 
 import "src/interfaces/IWildcard.sol";
 import "../interfaces/IERC721TokenReceiver.sol";
+import "../contracts/BettingContract.sol";
+import "../interfaces/IBet.sol";	
 
 contract Wildcard is IWildcard {
     // Max withdraw fee 2%
@@ -56,7 +58,6 @@ contract Wildcard is IWildcard {
 
     function ownerOf(uint256 _tokenId) public view returns (address) {
         address owner = _owners[_tokenId];
-        require(owner != address(0), "Invalid token ID");
         return owner;
     }
 
@@ -72,7 +73,9 @@ contract Wildcard is IWildcard {
         return _mintPrice[_WildcardType];
     }
 
-    function setMintPrice(WildcardType _WildcardType, uint256 _mintprice
+    function setMintPrice(
+        WildcardType _WildcardType,
+        uint256 _mintprice
     ) external override {
         require(msg.sender == bettingContract, "Only_Betting_Contract");
         require(
@@ -86,22 +89,27 @@ contract Wildcard is IWildcard {
     }
 
     function safeTransfer(address _to, uint256 _tokenId) external override {
-        require(ownerOf(_tokenId) == msg.sender, "Not_the_owner");
         require(_tokenId <= _currentTokenID, "Invalid_tokenId");
         require(_to != address(0), "Invalid_address");
+        require(ownerOf(_tokenId) == msg.sender, "Not_the_owner");
 
         transfer(_to, _tokenId);
 
-        if (_to.code.length > 0) {
-            bytes4 retval = IERC721TokenReceiver(_to).onERC721Received(
+        if (isAContract(_to)) {
+            IERC721TokenReceiver toContract = IERC721TokenReceiver(_to);
+            bytes4 returnValue = toContract.onERC721Received(
                 msg.sender,
                 msg.sender,
                 _tokenId,
-                ""
+                bytes("")
             );
-
             require(
-                retval == IERC721TokenReceiver.onERC721Received.selector,
+                returnValue ==
+                    bytes4(
+                        keccak256(
+                            "onERC721Received(address,address,uint256,bytes)"
+                        )
+                    ),
                 "Invalid_contract"
             );
         }
@@ -126,21 +134,34 @@ contract Wildcard is IWildcard {
 
         transfer(_to, _tokenId);
 
-        if (_to.code.length > 0) {
-            bytes4 retval = IERC721TokenReceiver(_to).onERC721Received(
+        if (isAContract(_to)) {
+            IERC721TokenReceiver toContract = IERC721TokenReceiver(_to);
+            bytes4 returnValue = toContract.onERC721Received(
                 msg.sender,
                 _from,
                 _tokenId,
-                ""
+                bytes("")
             );
-
             require(
-                retval == IERC721TokenReceiver.onERC721Received.selector,
+                returnValue ==
+                    bytes4(
+                        keccak256(
+                            "onERC721Received(address,address,uint256,bytes)"
+                        )
+                    ),
                 "Invalid_contract"
             );
         }
 
         emit Transfer(_from, _to, _tokenId);
+    }
+
+    function isAContract(address _to) private view returns (bool) {
+        uint32 codeSize = 0;
+        assembly {
+            codeSize := extcodesize(_to)
+        }
+        return codeSize != 0;
     }
 
     function approve(address _approved, uint256 _tokenId) external override {
@@ -220,7 +241,6 @@ contract Wildcard is IWildcard {
         delete allowed[_tokenId];
 
         address owner = ownerOf(_tokenId);
-        require(_to != address(0), "Invalid address");
 
         balances[owner] -= 1;
         balances[_to] += 1;

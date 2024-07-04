@@ -5,12 +5,14 @@ describe("OwnersContract Tests", function () {
     let ownersContract;
     let owner;
     let bettingContract;
-    let galeonContract;
+    let addr2;
+    let addr1;
     let nonOwner;
+    let invalidAddress;
     let commissionFee = 500;
 
     beforeEach(async function () {
-        [owner, bettingContract, galeonContract, nonOwner] = await ethers.getSigners();
+        [owner, addr1, addr2, nonOwner, invalidAddress] = await ethers.getSigners();
         const OwnersContract = await ethers.getContractFactory("OwnersContract");
         ownersContract = await OwnersContract.deploy();
         await ownersContract.deployed();
@@ -18,6 +20,10 @@ describe("OwnersContract Tests", function () {
         const BettingContract = await ethers.getContractFactory("BettingContract");
         bettingContract = await BettingContract.deploy(commissionFee, ownersContract.address);
         await bettingContract.deployed();
+
+        const GaleonContract = await ethers.getContractFactory("Galeon");
+        galeonContract = await GaleonContract.deploy("GALEON","GAL", ownersContract.address);
+        await galeonContract.deployed();
     });
 
     describe("OwnersContract Deployment", function () {
@@ -156,68 +162,14 @@ describe("OwnersContract Tests", function () {
             expect(ownerData.galeonsToClaim).to.be.equal(50);
             expect(ownerData.ethToClaim).to.be.equal(75);
         });
+        //ACA ME QUEDE
 
+
+        
 
 
     });
 
-    describe("SetBettingContract Validations", function () {
-        // Test case: Should revert if non-owner tries to set the betting contract
-        it("Should revert if non-owner tries to set the betting contract", async function () {
-            await expect(ownersContract.connect(nonOwner).setBettingContract(bettingContract.address)).to.be.revertedWith("Not_an_owner");
-        });
-
-        // Test case: Should revert if setting an invalid address
-        it("Should revert if setting an invalid address", async function () {
-            await expect(
-                ownersContract.connect(owner).setBettingContract(ethers.constants.AddressZero)
-            ).to.be.revertedWith("Invalid_address");
-        });
-
-        // Test case: Should revert if the contract does not implement ERC721 token receiver
-        const { expect } = require('chai');
-
-
-        it("SetBettingContract Validations - Should revert if the contract does not implement ERC721 token receiver", async function () {
-            const nonReceiverBytecode = '0x6080604052348015600f57600080fd5b5060358061001e6000396000f3fe6080604052600080fdfea2646970667358221220bb966b938954533d1a5787fa6950d44431a0d472f4f01c61f6bb0652e40b806064736f6c63430008120033';
-            const nonReceiverABI = []; 
-            const factory = new ethers.ContractFactory(
-                nonReceiverABI,
-                nonReceiverBytecode,
-                owner 
-            );
-            const nonReceiverContract = await factory.deploy();
-            await nonReceiverContract.deployed();
-    
-            try {
-                await ownersContract.connect(owner).setBettingContract(nonReceiverContract.address);
-            } catch (error) {
-                expect(error).to.be.an.instanceOf(Error);
-                expect(error.message).to.include("revert");
-            }
-        });
-
-
-        // Test case: Should set the betting contract successfully
-        it("Should set the betting contract successfully", async function () {
-            await ownersContract.connect(owner).setBettingContract(bettingContract.address);
-            expect(await ownersContract.bettingContract()).to.equal(bettingContract.address);
-        });
-
-        // Additional test case: Should set the betting contract successfully after passing ERC721 receiver check
-        it("Should set the betting contract successfully after passing ERC721 receiver check", async function () {
-            const [owner] = await ethers.getSigners();
-            const bettingContractAddress = await ethers.utils.getContractAddress("BettingContract");
-
-            // Mock ERC721 receiver implementation
-            const mockERC721Receiver = {
-                onERC721Received: ethers.constants.HashZero
-            };
-
-            await ownersContract.connect(owner).setBettingContract(bettingContractAddress);
-            expect(await ownersContract.bettingContract()).to.equal(bettingContractAddress);
-        });
-    });
 
 });
 

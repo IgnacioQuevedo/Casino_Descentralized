@@ -34,7 +34,7 @@ contract Galeon is IGaleon {
     constructor(
         string memory _name,
         string memory _symbol,
-        address _ownersContractAddress
+        address payable _ownersContractAddress
     ) {
         require(bytes(_name).length > 0, "Token name must not be empty");
         require(
