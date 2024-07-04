@@ -176,7 +176,12 @@ describe("OwnersContract Tests", function () {
             ).to.be.revertedWith("Invalid_address");
         });
 
- 
+        it("Should revert with 'Invalid_contract' if the contract does not implement ERC721 token receiver", async function () {
+            await expect(ownersContract.setBettingContract(invalidAddress.address))
+                .to.be.revertedWith("Invalid_contract");
+        });
+
+  
     });
 
 
