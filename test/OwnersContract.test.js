@@ -163,12 +163,15 @@ describe("OwnersContract Tests", function () {
             expect(ownerData.ethToClaim).to.be.equal(75);
         });
         //ACA ME QUEDE
-
-
-        
-
-
     });
+
+    describe("SetBettingContract Validations", function () {
+        it("Should revert if non-owner tries to set the betting contract", async function () {
+            await expect(ownersContract.connect(nonOwner).setBettingContract(bettingContract.address)).to.be.revertedWith("Not_an_owner");
+        });
+    });
+
+
 
 
 });
