@@ -38,8 +38,8 @@ Citando lo pedido en la letra:
 
 
 ## Direcciones de los contratos
-- BetCertificate:
-- BettingContract:
-- OwnersContract:
-- WildCard:
-- Galeon:
+- BetCertificate: 0xD8a5a9b31c3C0232E196d518E89Fd8bF83AcAd43
+- BettingContract: 0x21dF544947ba3E8b3c32561399E88B52Dc8b2823
+- OwnersContract: 0xdbC43Ba45381e02825b14322cDdd15eC4B3164E6
+- WildCard: 0x2E2Ed0Cfd3AD2f1d34481277b3204d807Ca2F8c2
+- Galeon: 0x04C89607413713Ec9775E14b954286519d836FEf
