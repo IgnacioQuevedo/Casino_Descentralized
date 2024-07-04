@@ -235,6 +235,12 @@ describe("OwnersContract Tests", function () {
             await expect(ownersContract.connect(nonOwner).claimEth()).to.be.revertedWith("Not_an_owner");
         });
 
+        it("Should revert if owner tries to withdraw more ethers than available", async function () {
+
+            await ownersContract.updateBalances(owner.address, 0, 50);
+
+            await expect(ownersContract.connect(owner).withdrawEth(100)).to.be.revertedWith("Insufficient_balance");
+        });
     });
 
 
